@@ -36,6 +36,7 @@ snafu.workspace = true
 reqwest.workspace = true
 tokio-socks.workspace = true
 regex.workspace = true
+lol_html.workspace = true
 email_address.workspace = true
 futures.workspace = true
 utf7-imap.workspace = true
@@ -85,3 +86,6 @@ hex.workspace = true
 object_store = { version = "0.14.2", features = ["aws", "http"] }
 flate2 = "1.1.10"
 prometheus.workspace = true
+
+[dev-dependencies]
+rcgen.workspace = true

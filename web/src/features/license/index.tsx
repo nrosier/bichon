@@ -32,8 +32,6 @@ import {
 } from '@/components/ui/card'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { FixedHeader } from '@/components/layout/fixed-header'
-import { Main } from '@/components/layout/main'
 import { useEdition } from '@/hooks/use-edition'
 import { useCurrentUser } from '@/hooks/use-current-user'
 import { useToast } from '@/hooks/use-toast'
@@ -88,14 +86,17 @@ export default function LicensePage() {
       setLicenseText('')
       queryClient.invalidateQueries({ queryKey: ['license-status'] })
       // The sidebar and every edition gate read `/features` (cached for the
-      // life of the page). Without this, Enterprise items — LDAP, SIEM,
+      // life of the page). Without this, paid items — LDAP, SIEM,
       // compliance — stay hidden until a full reload after an upgrade.
       queryClient.invalidateQueries({ queryKey: ['edition'] })
     },
-    onError: (err: AxiosError<{ error?: string }>) => {
+    onError: (err: AxiosError<{ message?: string; error?: string }>) => {
       toast({
         title: t('license.uploadFailed'),
-        description: err.response?.data?.error ?? t('license.uploadFailedDesc'),
+        description:
+          err.response?.data?.message ??
+          err.response?.data?.error ??
+          t('license.uploadFailedDesc'),
         variant: 'destructive',
       })
     },
@@ -125,14 +126,9 @@ export default function LicensePage() {
 
   if (!canView) {
     return (
-      <>
-        <FixedHeader />
-        <Main>
-          <div className='mx-auto w-full max-w-7xl px-4 py-16 text-center text-muted-foreground'>
-            {t('license.forbidden', 'License management is available in the Pro edition only.')}
-          </div>
-        </Main>
-      </>
+      <div className='mx-auto w-full max-w-7xl px-4 py-16 text-center text-muted-foreground'>
+        {t('license.forbidden', 'License management is available in the Pro edition only.')}
+      </div>
     )
   }
 
@@ -155,12 +151,8 @@ export default function LicensePage() {
 
   return (
     <>
-      <FixedHeader />
-      <Main>
-        <div className='mx-auto w-full max-w-7xl px-4'>
-          <h1 className='mb-1 text-lg font-semibold'>{t('license.title')}</h1>
-          <p className='mb-6 text-xs text-muted-foreground'>{t('license.description')}</p>
-
+      <div className='w-full'>
+        <div className='w-full'>
           {isLoading && (
             <div className='flex h-40 items-center justify-center'>
               <Loader2 className='h-6 w-6 animate-spin' />
@@ -205,13 +197,31 @@ export default function LicensePage() {
                     </InfoRow>
                   )}
                   <InfoRow label={t('license.accounts')}>
-                    {data.account_limit
-                      ? t('license.accountsUsed', {
+                    {data.account_limit ? (
+                      <span
+                        className={
+                          data.accounts_used > data.account_limit
+                            ? 'font-medium text-destructive'
+                            : undefined
+                        }
+                      >
+                        {t('license.accountsUsed', {
                           used: data.accounts_used,
                           limit: data.account_limit,
-                        })
-                      : t('license.notAvailable')}
+                        })}
+                      </span>
+                    ) : (
+                      t('license.notAvailable')
+                    )}
                   </InfoRow>
+                  {data.account_limit && data.accounts_used > data.account_limit && (
+                    <p className='py-3 text-xs leading-relaxed text-destructive'>
+                      {t('license.overLimitWarning', {
+                        used: data.accounts_used,
+                        limit: data.account_limit,
+                      })}
+                    </p>
+                  )}
                 </CardContent>
               </Card>
 
@@ -282,7 +292,7 @@ export default function LicensePage() {
             </div>
           )}
         </div>
-      </Main>
+      </div>
     </>
   )
 }

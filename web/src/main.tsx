@@ -26,7 +26,8 @@ import {
   QueryClientProvider,
 } from '@tanstack/react-query'
 import { RouterProvider, createRouter } from '@tanstack/react-router'
-import { resetToken } from '@/stores/authStore'
+import { WEBUITOKEN } from '@/stores/authStore'
+import { clearSessionState } from '@/lib/session'
 import { toast } from '@/hooks/use-toast'
 import { ThemeProvider } from './context/theme-context'
 import './index.css'
@@ -42,11 +43,13 @@ const handleAxiosError = (error: any) => {
 
   switch (error.response?.status) {
     case 401:
-      resetToken();
-      const currentPath = router.history.location.pathname;
-      if (currentPath !== '/sign-in') {
-        const redirect = `${router.history.location.href}`;
-        router.navigate({ to: '/sign-in', search: { redirect } });
+      // The token expired: drop everything the previous session cached so a
+      // different account signing in here cannot see it (even via Back).
+      clearSessionState(queryClient);
+      // No `redirect` back to the expired session's page: whoever signs in
+      // next starts at the default page instead of inheriting that URL.
+      if (router.history.location.pathname !== '/sign-in') {
+        router.navigate({ to: '/sign-in' });
       }
       break;
     case 403:
@@ -117,6 +120,21 @@ const queryClient = new QueryClient({
 
 const basepath = (window as any).__BICHON_BASE__ || '/';
 console.log('Current Basepath:', basepath);
+
+// Back-forward cache: a restored page is a frozen snapshot of whoever was
+// signed in when it was left. Reload so the current token — possibly a
+// different account — decides what is rendered.
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted) window.location.reload();
+});
+
+// Another tab signing in or out swaps the shared token; this tab's rendered
+// state and query cache belong to the previous account, so start over.
+window.addEventListener('storage', (event) => {
+  if (event.key === null || event.key === WEBUITOKEN) {
+    window.location.reload();
+  }
+});
 
 // Removed: a `?access_token=` reader that installed whatever a URL carried as
 // the session. See docs/OIDC.md; this fork's callback posts a one-shot id instead.

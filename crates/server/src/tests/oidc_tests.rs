@@ -30,6 +30,7 @@ struct HandoffBody {
     access_token: Option<String>,
     theme: Option<String>,
     language: Option<String>,
+    nav_layout: Option<String>,
     redirect_to: Option<String>,
 }
 
@@ -238,6 +239,7 @@ async fn a_handoff_is_redeemed_once_and_only_once() {
             username: "sso-user".into(),
             theme: Some("dark".into()),
             language: Some("nl".into()),
+            nav_layout: Some("top".into()),
             redirect_to: Some("/mailboxes/42".into()),
             created_at: utc_now!(),
         },
@@ -258,6 +260,7 @@ async fn a_handoff_is_redeemed_once_and_only_once() {
     assert_eq!(body.access_token.as_deref(), Some("token-once"));
     assert_eq!(body.theme.as_deref(), Some("dark"));
     assert_eq!(body.language.as_deref(), Some("nl"));
+    assert_eq!(body.nav_layout.as_deref(), Some("top"));
     assert_eq!(body.redirect_to.as_deref(), Some("/mailboxes/42"));
     assert!(body.error_message.is_none());
 

@@ -173,7 +173,7 @@ export function MailListTable({
         const canFilterAccount = filterableAccounts.has(account_id);
 
         return (
-          <div className="flex flex-col py-0.5 min-w-0 group">
+          <div className="flex flex-col min-w-0 group">
             <div
               className="cursor-pointer hover:text-primary transition-colors flex items-center gap-1.5"
               title={wire_from ? `via ${wire_from}` : undefined}
@@ -187,25 +187,33 @@ export function MailListTable({
               </LongText>
             </div>
 
-            <div className="flex items-center gap-1 mt-1 text-[10px] text-muted-foreground/70">
+            <div className="flex items-center gap-1 mt-0.5 text-[10px] leading-none text-muted-foreground/70">
               <span
                 className={cn(
-                  "truncate max-w-[90px] transition-colors",
+                  "min-w-0 transition-colors",
                   canFilterAccount && "hover:text-primary cursor-pointer"
                 )}
-                title={account_email}
                 onClick={canFilterAccount ? (e) => {
                   e.stopPropagation();
                   setFilter((prev: any) => ({ ...prev, account_ids: [account_id], mailbox_ids: undefined }));
                 } : undefined}
               >
-                {accountPrefix}
+                <LongText
+                  className="max-w-[90px]"
+                  content={
+                    account_name
+                      ? `${account_name} — ${account_email}`
+                      : account_email
+                  }
+                >
+                  {accountPrefix}
+                </LongText>
               </span>
 
               <span className="shrink-0 opacity-40">/</span>
               <span
                 className={cn(
-                  "truncate max-w-[70px] transition-colors",
+                  "min-w-0 transition-colors",
                   canFilterAccount && "hover:text-primary cursor-pointer"
                 )}
                 onClick={canFilterAccount ? (e) => {
@@ -213,7 +221,7 @@ export function MailListTable({
                   setFilter((prev: any) => ({ ...prev, account_ids: [account_id], mailbox_ids: [mailbox_id] }));
                 } : undefined}
               >
-                {mailbox_name}
+                <LongText className="max-w-[70px]">{mailbox_name}</LongText>
               </span>
             </div>
           </div>

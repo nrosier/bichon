@@ -19,8 +19,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { AxiosError } from 'axios'
 import { useLocation, useNavigate } from '@tanstack/react-router'
+import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { setToken } from '@/stores/authStore'
+import { clearSessionState } from '@/lib/session'
+import { rememberNavLayout } from '@/context/nav-layout-context'
 import { isTheme } from '@/lib/theme'
 import { toSearchParams } from '@/lib/utils'
 import { toast } from '@/hooks/use-toast'
@@ -68,6 +71,7 @@ export interface SsoSignIn {
 export function useSsoSignIn(redirect: string): SsoSignIn {
   const navigate = useNavigate()
   const { setTheme } = useTheme()
+  const queryClient = useQueryClient()
   const { t } = useTranslation()
   const { search } = useLocation()
   const params = toSearchParams(search)
@@ -98,6 +102,9 @@ export function useSsoSignIn(redirect: string): SsoSignIn {
    * helper both call: extracting it would mean editing their function.
    */
   const applyLogin = (result: OidcHandoffResult, target: string) => {
+    // A new login must never inherit the previous account's cached data.
+    clearSessionState(queryClient)
+    rememberNavLayout(result.nav_layout)
     setToken(result)
 
     if (isTheme(result.theme)) {

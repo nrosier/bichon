@@ -33,3 +33,13 @@ feedb912255b8f289981e2401dcb3a1ab287f4b7:config.toml:generic-api-key:2
 # rule matches them only on entropy.
 4af5176b65d769d6efb12f5761c9f890855c87ff:web/src/stores/authStore.ts:generic-api-key:22
 1a8f95117e91078f1cfaa8e584c58a21e687c926:web/src/stores/authStore.ts:generic-api-key:20
+# Upstream cdba1e7 (#427) touched the same WEBUITOKEN line.
+cdba1e7c00a3d689f54ea51b96d61c2434b9fbc1:web/src/stores/authStore.ts:generic-api-key:22
+
+# ── token/migrate.rs: test fixtures ──────────────────────────────────────────
+#
+# Upstream a99d180 ("store access tokens as digests") added migration tests that
+# use made-up placeholder strings as token values to
+# check that plaintext is replaced by a digest. They were never real tokens.
+a99d180e8749930e12be7709a6b3838fb3a37c4d:crates/core/src/token/migrate.rs:generic-api-key:278
+a99d180e8749930e12be7709a6b3838fb3a37c4d:crates/core/src/token/migrate.rs:generic-api-key:302

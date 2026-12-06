@@ -286,6 +286,8 @@
     "enterPassword": "Zadejte heslo",
     "enterValue": "Zadejte hodnotu",
     "everyMinutes": "každých {{minutes}} min",
+    "favorite": "Oblíbený",
+    "favoritesOnly": "Pouze oblíbené",
     "field": "Pole",
     "filters": {
       "addHeader": "Přidat hlavičku",
@@ -692,7 +694,6 @@
     "volumeTrend": "Objem v čase"
   },
   "apiDocs": {
-    "choosePreferredType": "Zvolte preferovaný typ dokumentace API",
     "downloadSpecYAML": "Stáhnout specifikaci YAML",
     "openAPIExplorer": "OpenAPI Explorer",
     "reDoc": "ReDoc",
@@ -700,6 +701,10 @@
     "swaggerUI": "Swagger UI"
   },
   "apiTokens": {
+    "created": {
+      "title": "Přístupový token vytvořen",
+      "warning": "Zkopírujte jej nyní. Tento token se zobrazí pouze jednou – pokud jej ztratíte, smažte jej a vytvořte nový."
+    },
     "deleteDialog": {
       "cancel": "Zrušit",
       "confirm": "Smazat",
@@ -749,6 +754,7 @@
       "neverExpires": "Bez omezení platnosti",
       "neverLabel": "Nikdy",
       "neverUsed": "Nikdy",
+      "prefixNotice": "Z bezpečnostních důvodů se celý token zobrazí pouze při vytvoření. Poté se pro identifikaci uchovává pouze tato předpona.",
       "statusActive": "Aktivní",
       "statusExpired": "Platnost vypršela",
       "tokenLabel": "Token",
@@ -899,6 +905,7 @@
     "size": "Velikost souboru",
     "source": "Zdroj",
     "subject": "Předmět",
+    "type": "Typ",
     "viewEmbeddedEmail": "Zobrazit vložený e-mail"
   },
   "attachment_preview": {
@@ -975,6 +982,7 @@
       "timestampAnchored": "Kořen Merkleova stromu opatřen časovým razítkem",
       "userCreated": "Uživatel vytvořen",
       "userLogin": "Přihlášení uživatele",
+      "userLogout": "Odhlášení uživatele",
       "userRemoved": "Uživatel odebrán",
       "userUpdated": "Uživatel aktualizován"
     },
@@ -996,6 +1004,9 @@
   },
   "auth": {
     "areYouSureYouWantToLogOut": "Opravdu se chcete odhlásit?",
+    "changePasswordDescription": "Výchozí heslo správce se stále používá. Pro pokračování nastavte nové heslo.",
+    "changePasswordTitle": "Nastavit nové heslo správce",
+    "confirmPassword": "Potvrdit nové heslo",
     "invalidPassword": "Neplatné heslo. Zkuste to prosím znovu.",
     "ldapLogin": "Přihlásit se přes LDAP",
     "localLogin": "Přihlásit se lokálním účtem",
@@ -1006,9 +1017,12 @@
     "mfaCodeRequired": "Zadejte šestimístný kód z ověřovací aplikace",
     "mfaLoginDesc": "Pro dokončení přihlášení zadejte šestimístný kód zobrazený ve vaší ověřovací aplikaci",
     "mfaVerify": "Ověřit",
+    "newPassword": "Nové heslo",
     "password": "Heslo",
+    "passwordsDoNotMatch": "Hesla se neshodují",
     "sessionExpired": "Relace vypršela!",
     "sessionExpiredDesc": "Vaše relace skončila z důvodu nečinnosti. Pro pokračování se prosím znovu přihlaste.",
+    "setPassword": "Nastavit heslo",
     "signInDescription": "Pro pokračování zadejte své přihlašovací údaje.",
     "signInTitle": "Přihlaste se ke svému účtu",
     "somethingWentWrong": "Něco se pokazilo",
@@ -1020,6 +1034,7 @@
     "ssoNotEnabled": "SSO není zapnuto",
     "ssoNotEnabledDesc": "OIDC SSO není na serveru zapnuto. Pro jeho zapnutí kontaktujte administrátora.",
     "ssoUnavailable": "Jednotné přihlášení momentálně není dostupné. Přihlaste se zde místním účtem nebo to zkuste později znovu.",
+    "tooManyAttempts": "Příliš mnoho pokusů. Počkejte {{seconds}} sekund a zkuste to znovu.",
     "username": "Uživatelské jméno",
     "welcome": "Vítejte v Bichonu",
     "youWillNeedToLogInAgain": "Pro přístup ke svému účtu se budete muset znovu přihlásit."
@@ -1201,6 +1216,7 @@
     "typeCommandOrSearch": "Zadejte příkaz nebo hledaný výraz..."
   },
   "common": {
+    "account": "Účet",
     "actions": "Akce",
     "add": "Přidat",
     "all": "Vše",
@@ -1208,6 +1224,7 @@
     "back": "Zpět",
     "backToHome": "Zpět na úvod",
     "cancel": "Zrušit",
+    "change_language": "Změnit jazyk",
     "clear": "Vymazat",
     "close": "Zavřít",
     "confirm": "Potvrdit",
@@ -1215,6 +1232,7 @@
     "delete": "Smazat",
     "deleting": "Mazání...",
     "deselectAll": "Zrušit výběr",
+    "documentation": "Dokumentace",
     "edit": "Upravit",
     "empty": "Prázdné",
     "error": "Chyba",
@@ -1518,6 +1536,8 @@
     "export": "Exportovat",
     "exporting": "Exportování…",
     "failed": "Export se nezdařil",
+    "includeMetadata": "Zahrnout hlavičku metadat Bichon",
+    "includeMetadataHint": "Přidá hlavičku X-Bichon-Metadata, aby import mohl obnovit složky a štítky. Ponechte vypnuté, chcete-li každou zprávu zachovat přesně tak, jak byla archivována.",
     "previewAccounts": "Účty",
     "previewAttachments": "Přílohy",
     "previewEmails": "E-maily",
@@ -1752,7 +1772,6 @@
     "copied": "Zkopírováno do schránky",
     "copyFailed": "Kopírování se nezdařilo",
     "copyMachineId": "Kopírovat ID stroje",
-    "description": "Zobrazte podrobnosti aktuální licence a aktualizujte licenční údaje.",
     "edition": "Edice",
     "features": "Funkce",
     "forbidden": "Správa licencí je k dispozici pouze v edici Pro.",
@@ -1761,6 +1780,7 @@
     "machineIdDesc": "Jedinečný identifikátor tohoto zařízení, potřebný k vygenerování offline licence.",
     "machineIdTitle": "ID stroje",
     "notAvailable": "N/A",
+    "overLimitWarning": "Tato licence povoluje {{limit}} účtů, ale toto nasazení má aktuálně {{used}}. Synchronizace je pozastavena, dokud nebudou účty odstraněny nebo nebude nainstalována licence s vyšším limitem.",
     "pasteHere": "Sem vložte obsah licence...",
     "readFileFailed": "Soubor se nepodařilo přečíst",
     "status": "Stav",
@@ -1773,7 +1793,6 @@
     "statusTrialExpired": "Zkušební verze vypršela",
     "statusUpdateExpired": "Aktualizace vypršely",
     "statusValid": "Platná",
-    "title": "Správa licence",
     "trialDays": "Dny zkušební verze",
     "trialDaysRemaining": "Zbývá dní: {{days}}",
     "updatesUntil": "Aktualizace do",
@@ -2229,6 +2248,7 @@
       "identity": "Identity a správa"
     },
     "columns": {
+      "actions": "Akce",
       "created_at": "Vytvořeno",
       "id": "ID",
       "name": "Název",
@@ -2566,6 +2586,12 @@
     "relative": "Relativní"
   },
   "settings": {
+    "access": {
+      "empty": {
+        "description": "Zatím nemáte přístup k žádnému účtu. Požádejte správce, aby vám přístup udělil.",
+        "title": "Žádné dostupné účty"
+      }
+    },
     "accounts": "Účty",
     "acl": "ACL",
     "actions": "Akce",
@@ -2582,12 +2608,18 @@
       },
       "description": {
         "language": "Vyberte jazyk webového rozhraní.",
+        "nav_layout": "Kde se nachází hlavní navigace. Na úzkých obrazovkách se vždy používá postranní panel.",
         "theme": "Zvolte světlý nebo tmavý režim rozhraní.",
         "use_system": "Automaticky přepínat mezi světlou a tmavou verzí zvoleného motivu podle nastavení zařízení."
       },
       "field": {
         "language": "Jazyk",
+        "nav_layout": "Navigace",
         "theme": "Motiv rozhraní"
+      },
+      "nav_layout": {
+        "sidebar": "Postranní panel",
+        "top": "Horní lišta"
       },
       "placeholder": {
         "select_language": "Vyberte jazyk"
@@ -2613,7 +2645,6 @@
       "breakGlassHint": "Co se stane, když schvalovatel není dosažitelný: po uplynutí této doby smí administrátor s oprávněním system:root schválit požadavek samostatně. V auditním protokolu se to zaznamená jako nouzové schválení.",
       "breakGlassMinHours": "Nouzové schválení k dispozici po (hodinách čekání)",
       "breakGlassMinHoursHint": "Zpoždění je samotnou kontrolou, ne překážkou: zaručuje, že běžný postup se dvěma osobami dostal nejprve šanci. Při 0 se použije výchozí hodnota 1 hodina.",
-      "description": "Vyžadovat dvě osoby pro nevratné operace: jedna žádá, jiná schvaluje, a teprve pak se operace provede. Ve výchozím stavu vypnuto.",
       "destructiveHint": "Pokud toto chráníte, každé takové smazání bude vyžadovat druhou osobu — včetně smazání jediné zprávy.",
       "enabled": "Dvojí kontrola zapnuta",
       "enabledHint": "Pokud je vypnuto, každá z níže uvedených operací se chová přesně jako dříve. Nic se nezařazuje do fronty.",
@@ -2638,13 +2669,11 @@
       "revocationHint": "Pokud toto chráníte, token nelze zrušit, dokud to neschválí druhá osoba — a to ani když uživatel ruší svůj vlastní uniklý token.",
       "save": "Uložit konfiguraci",
       "saveFailed": "Konfiguraci dvojí kontroly se nepodařilo uložit",
-      "saved": "Konfigurace dvojí kontroly uložena",
-      "title": "Dvojí kontrola"
+      "saved": "Konfigurace dvojí kontroly uložena"
     },
     "authUrl": "URL autorizace",
     "branding": {
       "companyName": "Název společnosti",
-      "description": "Přizpůsobte logo, název společnosti a slogan zobrazené na přihlašovací stránce, v postranním panelu a na kartě prohlížeče",
       "forbidden": "Branding vyžaduje oprávnění system:root nebo user:manage",
       "loadFailed": "Branding se nepodařilo načíst",
       "logo": "Logo",
@@ -2662,7 +2691,6 @@
       "saved": "Branding uložen",
       "tagline": "Slogan",
       "taglinePlaceholder": "např. Platforma pro archivaci e-mailů na vlastním serveru",
-      "title": "Branding",
       "uploadLogo": "Nahrát logo"
     },
     "changePasswordForFutureLogins": "Změňte heslo pro budoucí přihlášení.",
@@ -2701,10 +2729,6 @@
     "filterProxy": "Filtrovat proxy...",
     "general": "Obecné",
     "generateNewToken": "Vygenerovat nový token, platnost starého okamžitě vyprší.",
-    "header": {
-      "description": "Spravujte svůj profil a zobrazte konfiguraci systému.",
-      "title": "Nastavení"
-    },
     "host": "Hostitel",
     "id": "ID",
     "invalidPassword": "Neplatné heslo",
@@ -2715,14 +2739,13 @@
       "description": "Přijímat kopii každé zprávy, kterou váš poštovní systém doručí na žurnálovou adresu — dříve, než dorazí k příjemci. Jen tak lze archivovat zprávu, kterou zaměstnanec přijme a smaže mezi dvěma synchronizacemi. Doručení přicházejí bez ověření SMTP, proto se přijímá pouze ze zdrojové sítě a pouze přes TLS.",
       "enabled": "Žurnálování zapnuto",
       "enabledHint": "Pokud je vypnuto, server SMTP se chová přesně jako dříve: žádný protějšek se nepovažuje za zdroj žurnálu.",
-      "forbidden": "Žurnálování SMTP vyžaduje edici Pro nebo Enterprise a oprávnění system:root.",
+      "forbidden": "SMTP journaling vyžaduje edici Enterprise a oprávnění system:root.",
       "loadFailed": "Konfiguraci žurnálování SMTP se nepodařilo načíst",
       "save": "Uložit žurnálování",
       "saveFailed": "Konfiguraci žurnálování SMTP se nepodařilo uložit",
       "saved": "Konfigurace žurnálování SMTP uložena",
       "target": "Cílová adresa žurnálu",
       "targetHint": "Adresa, na kterou doručuje vaše žurnálovací pravidlo. Uložením této konfigurace se pro ni vytvoří archivní účet (vyžaduje oprávnění administrátora) — adresa nemusí existovat jako schránka.",
-      "title": "Žurnálování SMTP",
       "tlsHint": "Naslouchání SMTP musí být zapnuto (BICHON_ENABLE_SMTP) a nastaveno na STARTTLS nebo TLS (BICHON_SMTP_ENCRYPTION); při vypnutém šifrování je každé žurnálové doručení odmítnuto."
     },
     "lastAccess": "Poslední přístup",
@@ -2744,7 +2767,7 @@
       "errInvalidUrl": "Adresa serveru není platná",
       "errTimeout": "Adresář včas neodpověděl",
       "errTls": "TLS handshake selhal — zkontrolujte certifikát a nastavení StartTLS",
-      "inactiveHint": "Konfigurace je úplná, ale přihlašování přes LDAP zatím není aktivní — zapněte je nebo zkontrolujte, že licence je Enterprise.",
+      "inactiveHint": "Konfigurace je úplná, ale přihlašování přes LDAP zatím není aktivní — zapněte je nebo zkontrolujte, že licence je Pro nebo Enterprise.",
       "invalidFilter": "Filtr musí obsahovat {username}",
       "invalidTimeout": "Zadejte časový limit mezi 1 a 300 sekundami",
       "invalidUrl": "Použijte adresu ldap:// nebo ldaps://",
@@ -2771,7 +2794,6 @@
       "testOk": "Připojeno a základní DN je prohledávatelné.",
       "testing": "Testování…",
       "timeout": "Časový limit (sekundy)",
-      "title": "LDAP / Active Directory",
       "userFilter": "Filtr hledání uživatelů",
       "userFilterHint": "{username} se nahradí tím, co uživatel zadal. Filtr musí odpovídat právě jednomu záznamu.",
       "usernameAttribute": "Atribut uživatelského jména"
@@ -2786,7 +2808,6 @@
       "copied": "Zkopírováno do schránky",
       "copy": "Kopírovat",
       "copyFailed": "Kopírování se nezdařilo",
-      "description": "Přidejte jako další vrstvu zabezpečení při přihlašování heslem jednorázový kód z ověřovací aplikace",
       "disable": "Vypnout dvoufázové ověření",
       "disableCode": "Pro vypnutí zadejte aktuální kód nebo záchranný kód",
       "disabled": "Dvoufázové ověření vypnuto",
@@ -2807,7 +2828,6 @@
       "recoveryTitle": "Záchranné kódy",
       "recoveryWarning": "Uložte si tyto jednorázové kódy na bezpečné místo. Každý kód lze jednou použít k přihlášení, pokud ztratíte přístup k ověřovací aplikaci",
       "ssoNote": "Vaše organizace používá jednotné přihlášení (SSO). Dvoufázové ověření zde platí pouze pro přihlášení heslem; relace SSO zabezpečuje váš poskytovatel identity",
-      "title": "Dvoufázové ověření",
       "useAuthenticatorCode": "Použít ověřovací kód",
       "useRecoveryCode": "Použít místo toho záložní kód"
     },
@@ -2822,6 +2842,7 @@
         "id": "ID účtu: {{id}}"
       },
       "avatarAlt": "Avatar",
+      "avatarResizeHint": "Velké obrázky se automaticky zmenšují.",
       "button": {
         "permissions": "Oprávnění",
         "update_profile": "Aktualizovat profil",
@@ -2910,12 +2931,11 @@
       "catExport": "Export",
       "catExportHint": "export.*, email.exported",
       "catLogin": "Přihlášení",
-      "catLoginHint": "user.login, ldap.*, sso.*, mfa.*",
+      "catLoginHint": "user.login, user.logout, ldap.*, sso.*, mfa.*",
       "catRepair": "Oprava",
       "catRepairHint": "email.repaired",
       "categories": "Kategorie událostí",
       "clearSecret": "Vymazat",
-      "description": "Přeposílat auditní události do externího SIEM (Splunk, Elasticsearch, QRadar…) jako JSON podepsaný podpisem HMAC-SHA256.",
       "enabled": "Přeposílání zapnuto",
       "enabledHint": "Pokud je zapnuto, odpovídající auditní události se odesílají na URL webhooku.",
       "forbidden": "Přeposílání do SIEM vyžaduje edici Enterprise a oprávnění system:root nebo user:manage.",
@@ -2943,7 +2963,6 @@
       "testFailed": "Testovací událost selhala",
       "testMapping": "Náhled dat",
       "testOk": "Testovací událost doručena (HTTP {{status}})",
-      "title": "SIEM Webhook",
       "url": "URL webhooku"
     },
     "sso": {
@@ -2984,8 +3003,7 @@
       "technicalDetails": "Technické podrobnosti",
       "test": "Otestovat připojení",
       "testFailed": "Test připojení selhal",
-      "testOk": "Připojení proběhlo úspěšně",
-      "title": "Jednotné přihlášení (OIDC)"
+      "testOk": "Připojení proběhlo úspěšně"
     },
     "theRootPasswordHasBeenReset": "Heslo uživatele root bylo obnoveno",
     "theRootTokenHasBeenReset": "Token uživatele root byl obnoven",
@@ -3020,8 +3038,17 @@
     "notifications": "Systémová oznámení"
   },
   "systemConfig": {
-    "pageDescription": "Tyto parametry se nastavují pomocí přepínačů CLI nebo proměnných prostředí. Pro zajištění konzistence prostředí jsou momentálně pouze pro čtení.",
-    "pageTitle": "Konfigurace na úrovni systému",
+    "runtime": {
+      "desc": "Běžné hodnoty se ukládají do databáze a mají přednost před startovní konfigurací; citlivá pole jsou uzamčena explicitní startovní hodnotou a zobrazena jen pro čtení. Změny listenerů se projeví po restartu.",
+      "invalid": "Některé hodnoty jsou mimo povolený rozsah. Zkontrolujte zvýrazněná pole.",
+      "lockedByStartup": "Řídí se startovní konfigurací. Změňte proměnnou prostředí nebo parametr CLI a restartujte.",
+      "resetDone": "Přepisy za běhu vymazány",
+      "restartRequired": "Restartujte službu, aby se použila nastavení SMTP a synchronizace.",
+      "sanitizeEmailHtmlHelp": "Čistí HTML tělo e-mailu na serveru před náhledem pomocí seznamu povolených prvků: zachová rozvržení, tabulky a styly, odstraní skripty, rámce a formuláře. Vypněte jen tehdy, když se zpráva zobrazuje nesprávně.",
+      "saved": "Nastavení za běhu uloženo",
+      "title": "Nastavení za běhu",
+      "trustedProxiesHelp": "IP adresy nebo bloky CIDR reverzních proxy, jejichž hlavičkám X-Forwarded-For, Forwarded a X-Real-IP se důvěřuje. Ponechte prázdné, pokud je Bichon přímo vystaven; explicitní BICHON_TRUSTED_PROXIES má přednost před tímto polem."
+    },
     "sections": {
       "cors": {
         "desc": "Pravidla pro přístup z jiných domén",

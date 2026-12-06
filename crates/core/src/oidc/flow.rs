@@ -332,6 +332,7 @@ pub async fn complete_coded(
             username: user.username.clone(),
             theme: user.theme.clone(),
             language: user.language.clone(),
+            nav_layout: user.nav_layout.clone(),
             redirect_to: pending.redirect_to.clone(),
             created_at: utc_now!(),
         },

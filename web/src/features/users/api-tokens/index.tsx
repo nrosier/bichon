@@ -25,12 +25,13 @@ import ApiTokenProvider, {
   type ApiTokenDialogType,
 } from './context'
 import { TableSkeleton } from '@/components/table-skeleton'
-import Logo from '@/assets/logo.svg'
+import { useBrandLogo } from '@/hooks/use-brand-logo'
 import { AccessToken, list_access_tokens } from '@/api/users/api'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 export default function ApiTokens() {
+  const logo = useBrandLogo()
   const { t } = useTranslation()
   const [currentRow, setCurrentRow] = useState<AccessToken | null>(null)
   const [open, setOpen] = useDialogState<ApiTokenDialogType>(null)
@@ -43,7 +44,7 @@ export default function ApiTokens() {
   const columns = getColumns(t)
 
   return (
-    <div className="w-full max-w-5xl ml-0 px-4">
+    <div className="w-full">
       <ApiTokenProvider value={{ open, setOpen, currentRow, setCurrentRow }}>
         <div className="w-full">
           {isLoading ? (
@@ -56,7 +57,7 @@ export default function ApiTokens() {
             <div className="flex min-h-[300px] items-center justify-center rounded-md border border-dashed p-4">
               <div className="mx-auto flex w-full max-w-md flex-col items-center justify-center text-center">
                 <img
-                  src={Logo}
+                  src={logo}
                   className="max-h-[100px] w-auto opacity-20 saturate-0 transition-all duration-300 hover:opacity-100 hover:saturate-100 object-contain"
                   alt="Bichon Logo"
                 />
@@ -72,7 +73,7 @@ export default function ApiTokens() {
 
           {currentRow && (
             <ApiTokenDeleteDialog
-              key={`api-token-delete-${currentRow.token}`}
+              key={`api-token-delete-${currentRow.token_id}`}
               currentRow={currentRow}
               open={open === 'delete'}
               onOpenChange={() => {
