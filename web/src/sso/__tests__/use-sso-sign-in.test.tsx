@@ -22,6 +22,8 @@ vi.mock('@/context/theme-context', () => ({
 }))
 
 vi.mock('@/stores/authStore', () => ({ setToken: mocks.setToken }))
+vi.mock('@/lib/session', () => ({ clearSessionState: () => {} }))
+vi.mock('@tanstack/react-query', () => ({ useQueryClient: () => ({}) }))
 
 vi.mock('@/hooks/use-toast', () => ({ toast: mocks.toast }))
 

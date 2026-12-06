@@ -41,8 +41,11 @@ import {
 import { Input } from '@/components/ui/input'
 import { PasswordInput } from '@/components/password-input'
 import { OtpInput } from '@/components/otp-input'
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { setToken } from '@/stores/authStore'
+import { clearSessionState } from '@/lib/session'
+import { errorMessage, isTooManyRequests, retryAfterSeconds } from '@/lib/error'
+import { rememberNavLayout } from '@/context/nav-layout-context'
 import { toast } from '@/hooks/use-toast'
 import { AxiosError } from 'axios'
 import { ToastAction } from '@/components/ui/toast'
@@ -68,7 +71,11 @@ import { useTheme } from '@/context/theme-context'
 import { isTheme } from '@/lib/theme'
 import { useEdition } from '@/hooks/use-edition'
 
-type UserAuthFormProps = HTMLAttributes<HTMLDivElement>
+type UserAuthFormProps = HTMLAttributes<HTMLDivElement> & {
+  /** Called instead of granting a session when the server demands a password
+   *  change (built-in administrator still on the default password). */
+  onMustChangePassword?: (ticket: string) => void
+}
 
 /** Input with a leading icon; the ref goes to the input so FormControl can
  *  still wire the label and the field. */
@@ -105,15 +112,21 @@ const PasswordField = forwardRef<
 ))
 PasswordField.displayName = 'PasswordField'
 
-export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
+export function UserAuthForm({
+  className,
+  onMustChangePassword,
+  ...props
+}: UserAuthFormProps) {
   const [isLoading, setIsLoading] = useState(false)
   const [mfaChallenge, setMfaChallenge] = useState<string | null>(null)
   const { setTheme } = useTheme();
+  const queryClient = useQueryClient()
   const navigate = useNavigate()
   const { t } = useTranslation()
   const { search } = useLocation();
-  const redirect = toSearchParams(search).get('redirect') || '/';
-  const sso = useSsoSignIn(redirect)
+  // Like a password login, SSO starts every session at the default page; see
+  // the 401 handler in main.tsx for why no `redirect` is carried over.
+  const sso = useSsoSignIn('/')
 
   const { isPro, ssoSupported, ssoEnabled, ldapEnabled } = useEdition()
 
@@ -154,7 +167,7 @@ export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
     })
   }, [oidcError, t])
 
-  // Enterprise LDAP: the form authenticates against the directory (default
+  // Pro LDAP: the form authenticates against the directory (default
   // when enabled); a link lets the user fall back to their local account.
   const [loginMode, setLoginMode] = useState<'local' | 'ldap'>(
     ldapEnabled ? 'ldap' : 'local',
@@ -187,6 +200,13 @@ export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
   });
 
   function handleLoginSuccess(result: LoginResult) {
+    // Forced first-login change: the credentials are right, but no session was
+    // issued. Only the one-time ticket can unlock the change-password form.
+    if (result.must_change_password && result.change_ticket) {
+      onMustChangePassword?.(result.change_ticket)
+      return
+    }
+
     // Two-factor step: the server asks for a TOTP code before issuing a token.
     if (result.mfa_required && result.mfa_challenge) {
       setMfaChallenge(result.mfa_challenge)
@@ -194,6 +214,9 @@ export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
     }
 
     if (result.success && result.access_token) {
+      // A new login must never inherit the previous account's cached data.
+      clearSessionState(queryClient)
+      rememberNavLayout(result.nav_layout)
       setToken(result);
 
       if (isTheme(result.theme)) {
@@ -204,7 +227,7 @@ export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
         i18n.changeLanguage(result.language);
       }
 
-      navigate({ to: redirect });
+      navigate({ to: '/' });
     }
   }
 
@@ -236,11 +259,27 @@ export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
             description: t('auth.invalidPassword'),
             action: <ToastAction altText={t('common.tryAgain')}>{t('common.tryAgain')}</ToastAction>,
           })
+        } else if (isTooManyRequests(error)) {
+          // The server throttles login-family calls per IP. Say how long the
+          // wait is instead of Axios' "Request failed with status code 429".
+          const wait = retryAfterSeconds(error)
+          toast({
+            variant: "destructive",
+            title: t('auth.loginFailed'),
+            description: wait
+              ? t(
+                  'auth.tooManyAttempts',
+                  'Too many attempts. Please wait {{seconds}} seconds and try again.',
+                  { seconds: wait },
+                )
+              : errorMessage(error),
+            action: <ToastAction altText={t('common.tryAgain')}>{t('common.tryAgain')}</ToastAction>,
+          })
         } else {
           toast({
             variant: "destructive",
             title: t('auth.somethingWentWrong'),
-            description: (error as Error).message,
+            description: errorMessage(error),
             action: <ToastAction altText={t('common.tryAgain')}>{t('common.tryAgain')}</ToastAction>,
           })
         }
@@ -398,7 +437,7 @@ export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
                 </>
               )}
 
-              {/* `ldapEnabled` already means "Enterprise + flag set" — the
+              {/* `ldapEnabled` already means "Pro/Enterprise + flag set" — the
                   server folds the license into it so the form can never
                   offer a mode the login endpoint would refuse. */}
               {ldapEnabled && (

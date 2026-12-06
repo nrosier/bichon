@@ -170,6 +170,7 @@ pub struct HandoffResponse {
     access_token: Option<String>,
     theme: Option<String>,
     language: Option<String>,
+    nav_layout: Option<String>,
     /// In-app path the user was heading to before signing in.
     redirect_to: Option<String>,
 }
@@ -191,6 +192,7 @@ pub async fn oidc_handoff(Json(payload): Json<HandoffRequest>) -> Response {
             access_token: None,
             theme: None,
             language: None,
+            nav_layout: None,
             redirect_to: None,
         })
         .with_status(http::StatusCode::UNAUTHORIZED)
@@ -203,6 +205,7 @@ pub async fn oidc_handoff(Json(payload): Json<HandoffRequest>) -> Response {
         access_token: Some(handoff.access_token),
         theme: handoff.theme,
         language: handoff.language,
+        nav_layout: handoff.nav_layout,
         redirect_to: handoff.redirect_to,
     })
     .into_response()

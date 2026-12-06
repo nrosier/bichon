@@ -17,9 +17,11 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 
-import { useNavigate, useLocation } from '@tanstack/react-router'
+import { useNavigate } from '@tanstack/react-router'
 import { ConfirmDialog } from '@/components/confirm-dialog'
-import { resetToken } from '@/stores/authStore'
+import { useQueryClient } from '@tanstack/react-query'
+import { clearSessionState } from '@/lib/session'
+import { logout as revokeSessionOnServer } from '@/api/users/api'
 import { useTranslation } from 'react-i18next'
 import { useSsoSignOut } from '@/sso'
 import { useState } from 'react'
@@ -31,34 +33,45 @@ interface SignOutDialogProps {
 
 export function SignOutDialog({ open, onOpenChange }: SignOutDialogProps) {
   const navigate = useNavigate()
-  const location = useLocation()
+  const queryClient = useQueryClient()
   const { t } = useTranslation()
   const sso = useSsoSignOut()
   const [isLoading, setIsLoading] = useState(false)
 
   const isSsoUser = sso.isSsoUser
 
-  const goToSignIn = (currentPath: string) => {
+  const localSignOut = () => {
+    // A deliberate sign-out starts a fresh session: no redirect back to the
+    // page the previous account was reading, and no cached data either.
+    clearSessionState(queryClient)
     navigate({
       to: '/sign-in',
       // `local=1` keeps the password form up instead of bouncing the user
       // straight back into the provider they just signed out of.
-      search: { local: '1', redirect: currentPath },
+      search: { local: '1' },
       replace: true,
     })
   }
 
-  const localSignOut = () => {
-    resetToken()
-    goToSignIn(location.href)
+  // Deleting the server-side record is best-effort: if the request fails
+  // (offline, server restarting), the user must still be able to leave the
+  // page. The token keeps its normal idle expiry in that case.
+  const revokeServerSession = async () => {
+    try {
+      await revokeSessionOnServer()
+    } catch {
+      // ignored on purpose
+    }
   }
 
-  const handleConfirm = () => {
+  const handleConfirm = async () => {
+    setIsLoading(true)
+    await revokeServerSession()
     if (!isSsoUser) {
+      setIsLoading(false)
       localSignOut()
       return
     }
-    setIsLoading(true)
     // Only sign out of bichon; keep the SSO session for one-click sign-in.
     sso.localSignOut().finally(() => {
       setIsLoading(false)
@@ -98,9 +111,13 @@ export function SignOutDialog({ open, onOpenChange }: SignOutDialogProps) {
             type='button'
             className='inline-flex h-10 items-center justify-center gap-2 rounded-md border border-destructive/50 bg-background px-4 text-sm font-medium text-destructive transition-colors hover:bg-destructive/10'
             disabled={isLoading}
-            onClick={() => {
+            onClick={async () => {
               setIsLoading(true)
-              sso.fullSignOut()
+              await revokeServerSession()
+              clearSessionState(queryClient)
+              // This fork's RP-initiated logout (see docs/OIDC.md): it does not
+              // read a token cookie, so the session can be cleared first.
+              await sso.fullSignOut()
             }}
           >
             {t('sign_out.full_sign_out', 'Sign out and end SSO session')}

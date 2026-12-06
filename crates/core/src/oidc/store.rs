@@ -68,6 +68,8 @@ pub struct Handoff {
     pub username: String,
     pub theme: Option<String>,
     pub language: Option<String>,
+    /// `sidebar` or `top`, applied by the SPA as soon as the user signs in.
+    pub nav_layout: Option<String>,
     pub redirect_to: Option<String>,
     pub created_at: i64,
 }
@@ -164,6 +166,7 @@ mod tests {
             username: "alice".into(),
             theme: None,
             language: None,
+            nav_layout: None,
             redirect_to: None,
             created_at,
         }

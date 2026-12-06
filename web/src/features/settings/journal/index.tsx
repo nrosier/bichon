@@ -39,7 +39,7 @@ import { useToast } from '@/hooks/use-toast'
 export function JournalSettings() {
   const { t } = useTranslation()
   const { toast } = useToast()
-  const { isPro, isEnterprise } = useEdition()
+  const { isEnterprise } = useEdition()
   const { canGlobal } = useCurrentUser()
 
   const [loading, setLoading] = useState(true)
@@ -51,10 +51,15 @@ export function JournalSettings() {
   // visible before saving rather than silently dropped.
   const [cidrs, setCidrs] = useState('')
 
-  const canManage =
-    (isPro || isEnterprise) && canGlobal('system:root')
+  const canManage = isEnterprise && canGlobal('system:root')
 
   useEffect(() => {
+    // Journaling is Enterprise-only. A direct URL visit on a Pro license must
+    // show the permission notice, not fire a request that is guaranteed a 403.
+    if (!canManage) {
+      setLoading(false)
+      return
+    }
     let mounted = true
     getJournalConfig()
       .then((cfg) => {
@@ -80,7 +85,7 @@ export function JournalSettings() {
     return () => {
       mounted = false
     }
-  }, [t, toast])
+  }, [canManage, t, toast])
 
   const handleSave = async () => {
     setSaving(true)
@@ -127,7 +132,7 @@ export function JournalSettings() {
       <div className='w-full p-6 text-muted-foreground'>
         {t(
           'settings.journal.forbidden',
-          'SMTP journaling requires the Pro or Enterprise edition and the system:root permission.',
+          'SMTP journaling requires the Enterprise edition and the system:root permission.',
         )}
       </div>
     )
@@ -142,19 +147,7 @@ export function JournalSettings() {
   }
 
   return (
-    <div className='w-full max-w-7xl space-y-6 px-4'>
-      <div className='space-y-2'>
-        <h2 className='text-xl font-bold'>
-          {t('settings.journal.title', 'SMTP journaling')}
-        </h2>
-        <p className='text-sm text-muted-foreground'>
-          {t(
-            'settings.journal.description',
-            'Accept the copy of every message your mail system delivers to a journal address — before it reaches the recipient. This is the only way to archive a message an employee receives and deletes between two syncs. Deliveries arrive without SMTP authentication, so only the source network is accepted, and only over TLS.',
-          )}
-        </p>
-      </div>
-
+    <div className='w-full space-y-6'>
       <div className='space-y-6 rounded-lg border p-6'>
         <div className='flex items-center justify-between'>
           <div className='space-y-1'>
@@ -168,6 +161,13 @@ export function JournalSettings() {
           </div>
           <Switch checked={enabled} onCheckedChange={setEnabled} />
         </div>
+
+        <p className='text-xs text-muted-foreground'>
+          {t(
+            'settings.journal.description',
+            'Accept the copy of every message your mail system delivers to a journal address — before it reaches the recipient. This is the only way to archive a message an employee receives and deletes between two syncs. Deliveries arrive without SMTP authentication, so only the source network is accepted, and only over TLS.',
+          )}
+        </p>
 
         <div className='grid gap-4 sm:grid-cols-2'>
           <div className='space-y-2'>

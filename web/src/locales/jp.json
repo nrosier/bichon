@@ -286,6 +286,8 @@
     "enterPassword": "パスワードを入力してください",
     "enterValue": "値を入力してください",
     "everyMinutes": "{{minutes}}分ごと",
+    "favorite": "お気に入り",
+    "favoritesOnly": "お気に入りのみ",
     "field": "フィールド",
     "filters": {
       "addHeader": "ヘッダーを追加",
@@ -692,7 +694,6 @@
     "volumeTrend": "時間経過による件数"
   },
   "apiDocs": {
-    "choosePreferredType": "ご希望のAPIドキュメントタイプを選択してください",
     "downloadSpecYAML": "仕様YAMLをダウンロード",
     "openAPIExplorer": "OpenAPI Explorer",
     "reDoc": "ReDoc",
@@ -700,6 +701,10 @@
     "swaggerUI": "Swagger UI"
   },
   "apiTokens": {
+    "created": {
+      "title": "アクセストークンを作成しました",
+      "warning": "今すぐコピーしてください。このトークンは一度しか表示されません。紛失した場合は削除して作り直してください。"
+    },
     "deleteDialog": {
       "cancel": "キャンセル",
       "confirm": "削除",
@@ -749,6 +754,7 @@
       "neverExpires": "無期限",
       "neverLabel": "なし",
       "neverUsed": "未使用",
+      "prefixNotice": "セキュリティのため、完全なトークンは作成時に一度だけ表示されます。以降は識別用にこの接頭辞のみ保持されます。",
       "statusActive": "有効",
       "statusExpired": "期限切れ",
       "tokenLabel": "トークン",
@@ -899,6 +905,7 @@
     "size": "ファイルサイズ",
     "source": "ソース",
     "subject": "件名",
+    "type": "種類",
     "viewEmbeddedEmail": "埋め込みメールを表示"
   },
   "attachment_preview": {
@@ -975,6 +982,7 @@
       "timestampAnchored": "マークルルートにタイムスタンプ付与",
       "userCreated": "ユーザー作成",
       "userLogin": "ユーザーログイン",
+      "userLogout": "ユーザーログアウト",
       "userRemoved": "ユーザー削除",
       "userUpdated": "ユーザー更新"
     },
@@ -996,6 +1004,9 @@
   },
   "auth": {
     "areYouSureYouWantToLogOut": "ログアウトしてもよろしいですか？",
+    "changePasswordDescription": "管理者の既定のパスワードがまだ使用されています。続行するには新しいパスワードを設定してください。",
+    "changePasswordTitle": "新しい管理者パスワードを設定",
+    "confirmPassword": "新しいパスワード（確認）",
     "invalidPassword": "パスワードが無効です。もう一度お試しください。",
     "ldapLogin": "LDAPでサインイン",
     "localLogin": "ローカルアカウントでサインイン",
@@ -1006,9 +1017,12 @@
     "mfaCodeRequired": "認証アプリの6桁コードを入力してください",
     "mfaLoginDesc": "認証アプリに表示された6桁コードを入力してログインを完了してください",
     "mfaVerify": "検証",
+    "newPassword": "新しいパスワード",
     "password": "パスワード",
+    "passwordsDoNotMatch": "パスワードが一致しません",
     "sessionExpired": "セッションの有効期限が切れました！",
     "sessionExpiredDesc": "操作がないためセッションが終了しました。継続するには再度ログインしてください。",
+    "setPassword": "パスワードを設定",
     "signInDescription": "続行するには認証情報を入力してください。",
     "signInTitle": "アカウントにサインイン",
     "somethingWentWrong": "問題が発生しました",
@@ -1020,6 +1034,7 @@
     "ssoNotEnabled": "SSOが有効になっていません",
     "ssoNotEnabledDesc": "サーバーでOIDC SSOが有効になっていません。有効にするには管理者に連絡してください。",
     "ssoUnavailable": "シングルサインオンは現在利用できません。ローカルアカウントでここからサインインするか、しばらくしてから再試行してください。",
+    "tooManyAttempts": "試行回数が多すぎます。{{seconds}} 秒待ってから再試行してください。",
     "username": "ユーザー名",
     "welcome": "Bichon へようこそ",
     "youWillNeedToLogInAgain": "アカウントにアクセスするには、再度ログインする必要があります。"
@@ -1201,6 +1216,7 @@
     "typeCommandOrSearch": "コマンドを入力するか検索..."
   },
   "common": {
+    "account": "アカウント",
     "actions": "操作",
     "add": "追加",
     "all": "すべて",
@@ -1208,6 +1224,7 @@
     "back": "戻る",
     "backToHome": "ホームに戻る",
     "cancel": "キャンセル",
+    "change_language": "言語を変更",
     "clear": "クリア",
     "close": "閉じる",
     "confirm": "確認",
@@ -1215,6 +1232,7 @@
     "delete": "削除",
     "deleting": "削除中...",
     "deselectAll": "選択を解除",
+    "documentation": "ドキュメント",
     "edit": "編集",
     "empty": "空",
     "error": "エラー",
@@ -1518,6 +1536,8 @@
     "export": "エクスポート",
     "exporting": "エクスポート中…",
     "failed": "エクスポートに失敗しました",
+    "includeMetadata": "Bichon メタデータヘッダーを含める",
+    "includeMetadataHint": "X-Bichon-Metadata ヘッダーを追加し、再インポート時にフォルダーとタグを復元できるようにします。オフのままにすると、各メッセージはアーカイブされたままの状態で保持されます。",
     "previewAccounts": "アカウント数",
     "previewAttachments": "添付ファイル",
     "previewEmails": "メール数",
@@ -1752,7 +1772,6 @@
     "copied": "クリップボードにコピーしました",
     "copyFailed": "コピーに失敗しました",
     "copyMachineId": "マシン ID をコピー",
-    "description": "現在のライセンスの詳細を表示し、資格情報を更新します。",
     "edition": "エディション",
     "features": "機能",
     "forbidden": "ライセンス管理は Pro 版でのみ利用可能です。",
@@ -1761,6 +1780,7 @@
     "machineIdDesc": "オフラインライセンスを生成するために必要な、このデバイスの固有の識別子です。",
     "machineIdTitle": "マシン ID",
     "notAvailable": "N/A",
+    "overLimitWarning": "このライセンスでは {{limit}} アカウントまで利用できますが、現在のデプロイには {{used}} アカウントがあります。アカウントを削除するか、より上位のライセンスをインストールするまで同期は停止します。",
     "pasteHere": "ここにライセンス内容を貼り付けてください...",
     "readFileFailed": "ファイルの読み込みに失敗しました",
     "status": "ステータス",
@@ -1773,7 +1793,6 @@
     "statusTrialExpired": "試用期限切れ",
     "statusUpdateExpired": "更新期限切れ",
     "statusValid": "有効",
-    "title": "ライセンス管理",
     "trialDays": "試用日数",
     "trialDaysRemaining": "残り {{days}} 日",
     "updatesUntil": "更新期限",
@@ -2229,6 +2248,7 @@
       "identity": "ID と管理"
     },
     "columns": {
+      "actions": "操作",
       "created_at": "作成日時",
       "id": "ID",
       "name": "名前",
@@ -2566,6 +2586,12 @@
     "relative": "相対"
   },
   "settings": {
+    "access": {
+      "empty": {
+        "description": "まだどのアカウントにもアクセスできません。管理者にアカウントへのアクセス権を付与してもらってください。",
+        "title": "アクセスできるアカウントがありません"
+      }
+    },
     "accounts": "アカウント",
     "acl": "ACL",
     "actions": "アクション",
@@ -2582,12 +2608,18 @@
       },
       "description": {
         "language": "Web UIで使用する言語を選択します。",
+        "nav_layout": "メインナビゲーションの表示位置。狭い画面では常にサイドバーを使用します。",
         "theme": "ライトモードまたはダークモードを選択します。",
         "use_system": "デバイスの設定に応じて、選択したテーマのライト版とダーク版を自動的に切り替えます。"
       },
       "field": {
         "language": "表示言語",
+        "nav_layout": "ナビゲーション",
         "theme": "インターフェーステーマ"
+      },
+      "nav_layout": {
+        "sidebar": "サイドバー",
+        "top": "トップバー"
       },
       "placeholder": {
         "select_language": "言語を選択"
@@ -2613,7 +2645,6 @@
       "breakGlassHint": "承認者に連絡がつかない場合の動作：この待機時間の経過後、system:root 管理者は単独でリクエストを承認できます。バイパスは監査ログにその旨記録されます。",
       "breakGlassMinHours": "バイパスが利用可能になるまでの待機時間（時間）",
       "breakGlassMinHoursHint": "この遅延は統制そのものであり、妨げではありません。通常の二人経路が先に機会を得たことを保証します。0 は既定値の 1 時間を使用します。",
-      "description": "不可逆な操作に2人を要求します：1人が申請し、別の人が承認して初めて実行されます。既定では無効です。",
       "destructiveHint": "これを有効にすると、そのような削除はすべて二人目の承認が必要になります（1通のメッセージ削除も含む）。",
       "enabled": "二重管理を有効にする",
       "enabledHint": "無効の場合、以下の各操作は以前とまったく同じように動作します。キューに入るものはありません。",
@@ -2638,13 +2669,11 @@
       "revocationHint": "有効にすると、トークンの失効には二人目の承認が必要になります。ユーザーが自身の漏洩したトークンを失効させる場合も同様です。",
       "save": "設定を保存",
       "saveFailed": "二重管理の設定の保存に失敗しました",
-      "saved": "二重管理の設定を保存しました",
-      "title": "二重管理"
+      "saved": "二重管理の設定を保存しました"
     },
     "authUrl": "認証URL",
     "branding": {
       "companyName": "会社名",
-      "description": "ログインページ、サイドバー、ブラウザタブに表示されるロゴ、会社名、タグラインをカスタマイズ",
       "forbidden": "ブランディングには system:root または user:manage 権限が必要です",
       "loadFailed": "ブランディングの読み込みに失敗しました",
       "logo": "ロゴ",
@@ -2662,7 +2691,6 @@
       "saved": "ブランディングを保存しました",
       "tagline": "タグライン",
       "taglinePlaceholder": "例：セルフホスト型メールアーカイブプラットフォーム",
-      "title": "ブランディング",
       "uploadLogo": "ロゴをアップロード"
     },
     "changePasswordForFutureLogins": "今後のログインのためにパスワードを変更します。",
@@ -2701,10 +2729,6 @@
     "filterProxy": "プロキシをフィルター...",
     "general": "一般",
     "generateNewToken": "新しいトークンを生成します。古いトークンは直ちに失効します。",
-    "header": {
-      "description": "プロフィールの管理とシステム設定の確認。",
-      "title": "設定"
-    },
     "host": "ホスト",
     "id": "ID",
     "invalidPassword": "無効なパスワード",
@@ -2715,14 +2739,13 @@
       "description": "メールシステムがジャーナルアドレスへ配信するすべてのメッセージのコピーを、受信者に届く前に受け取ります。従業員が受信してから次の同期までの間に削除したメッセージをアーカイブできる唯一の方法です。配信は SMTP 認証なしで届くため、送信元ネットワークからの TLS 接続のみを受け付けます。",
       "enabled": "ジャーナリングを有効化",
       "enabledHint": "オフの場合、SMTP サーバーは従来とまったく同じ動作をします。ジャーナル送信元として扱われる相手はありません。",
-      "forbidden": "SMTP ジャーナリングには Pro または Enterprise エディションと system:root 権限が必要です。",
+      "forbidden": "SMTP ジャーナリングには Enterprise エディションと system:root 権限が必要です。",
       "loadFailed": "SMTP ジャーナリング設定の読み込みに失敗しました",
       "save": "ジャーナリングを保存",
       "saveFailed": "SMTP ジャーナリング設定を保存できませんでした",
       "saved": "SMTP ジャーナリング設定を保存しました",
       "target": "ジャーナル宛先アドレス",
       "targetHint": "ジャーナルルールの配信先アドレスです。この設定を保存すると、対応するアーカイブアカウントが作成されます（管理者権限が必要）。メールボックスとして存在する必要はありません。",
-      "title": "SMTP ジャーナリング",
       "tlsHint": "SMTP リスナーを有効にし（BICHON_ENABLE_SMTP）、STARTTLS または TLS（BICHON_SMTP_ENCRYPTION）に設定する必要があります。暗号化が無効な場合、ジャーナル配信はすべて拒否されます。"
     },
     "lastAccess": "最終アクセス",
@@ -2744,7 +2767,7 @@
       "errInvalidUrl": "サーバー URL が無効です",
       "errTimeout": "ディレクトリが時間内に応答しませんでした",
       "errTls": "TLS ハンドシェイクに失敗しました。証明書と StartTLS 設定を確認してください",
-      "inactiveHint": "設定は完了していますが、LDAP サインインはまだ有効ではありません。有効にするか、現在のライセンスが Enterprise か確認してください。",
+      "inactiveHint": "設定は完了していますが、LDAP サインインはまだ有効ではありません。有効にするか、現在のライセンスが Pro または Enterprise か確認してください。",
       "invalidFilter": "フィルターに {username} を含める必要があります",
       "invalidTimeout": "1～300 秒のタイムアウトを入力してください",
       "invalidUrl": "ldap:// または ldaps:// の URL を使用してください",
@@ -2771,7 +2794,6 @@
       "testOk": "接続でき、ベース DN を検索できます。",
       "testing": "テスト中…",
       "timeout": "タイムアウト（秒）",
-      "title": "LDAP / Active Directory",
       "userFilter": "ユーザー検索フィルター",
       "userFilterHint": "{username} はユーザーの入力に置き換えられます。フィルターは必ず 1 件だけに一致する必要があります。",
       "usernameAttribute": "ユーザー名属性"
@@ -2786,7 +2808,6 @@
       "copied": "クリップボードにコピーしました",
       "copy": "コピー",
       "copyFailed": "コピーに失敗しました",
-      "description": "パスワードに加えて認証アプリのワンタイムコードを要求",
       "disable": "二段階認証を無効化",
       "disableCode": "無効にするには現在のコードまたはリカバリーコードを入力してください",
       "disabled": "二段階認証が無効化されました",
@@ -2807,7 +2828,6 @@
       "recoveryTitle": "リカバリーコード",
       "recoveryWarning": "これらのワンタイムコードは安全な場所に保存してください。認証アプリが使えなくなった場合に各コードを一度だけ使用できます",
       "ssoNote": "組織はSSOを使用しています。MFAはパスワードログインのみに適用され、SSOはIDプロバイダーで保護されます",
-      "title": "二段階認証",
       "useAuthenticatorCode": "認証コードを使用",
       "useRecoveryCode": "代わりにリカバリーコードを使用"
     },
@@ -2822,6 +2842,7 @@
         "id": "アカウントID：{{id}}"
       },
       "avatarAlt": "アバター",
+      "avatarResizeHint": "大きな画像は自動的に縮小されます。",
       "button": {
         "permissions": "権限",
         "update_profile": "プロフィールを更新",
@@ -2910,12 +2931,11 @@
       "catExport": "エクスポート",
       "catExportHint": "export.*、email.exported",
       "catLogin": "ログイン",
-      "catLoginHint": "user.login, ldap.*, sso.*, mfa.*",
+      "catLoginHint": "user.login, user.logout, ldap.*, sso.*, mfa.*",
       "catRepair": "修復",
       "catRepairHint": "email.repaired",
       "categories": "イベントカテゴリ",
       "clearSecret": "クリア",
-      "description": "監査イベントを外部SIEM（Splunk、Elasticsearch、QRadar…）へ、HMAC-SHA256署名付きのJSONとして転送します。",
       "enabled": "転送を有効化",
       "enabledHint": "有効にすると、一致する監査イベントがWebhook URLにプッシュされます。",
       "forbidden": "SIEM転送にはEnterpriseエディションとsystem:rootまたはuser:manage権限が必要です。",
@@ -2943,7 +2963,6 @@
       "testFailed": "テストイベントに失敗しました",
       "testMapping": "ペイロードをプレビュー",
       "testOk": "テストイベントを配信しました（HTTP {{status}}）",
-      "title": "SIEM Webhook",
       "url": "Webhook URL"
     },
     "sso": {
@@ -2984,8 +3003,7 @@
       "technicalDetails": "技術的な詳細",
       "test": "接続をテスト",
       "testFailed": "接続テストに失敗しました",
-      "testOk": "接続テストに成功しました",
-      "title": "シングルサインオン（OIDC）"
+      "testOk": "接続テストに成功しました"
     },
     "theRootPasswordHasBeenReset": "ルートパスワードがリセットされました",
     "theRootTokenHasBeenReset": "ルートトークンがリセットされました",
@@ -3020,8 +3038,17 @@
     "notifications": "システム通知"
   },
   "systemConfig": {
-    "pageDescription": "これらのパラメータは、CLIフラグまたは環境変数を介して初期化されます。環境の一貫性を確保するため、現在は読み取り専用です。",
-    "pageTitle": "システムレベルの設定",
+    "runtime": {
+      "desc": "通常の実行設定はデータベースに保存され、起動設定より優先されます。機密性の高い項目は明示的な起動値で固定され、読み取り専用になります。リスナー関連の変更は再起動後に反映されます。",
+      "invalid": "範囲外の値があります。強調表示されたフィールドを確認してください。",
+      "lockedByStartup": "起動設定によって制御されています。環境変数またはコマンドライン引数を変更して再起動してください。",
+      "resetDone": "実行時の上書きをクリアしました",
+      "restartRequired": "SMTP と同期の設定を反映するにはサービスを再起動してください。",
+      "sanitizeEmailHtmlHelp": "プレビュー前に HTML メール本文をサーバー側で許可リスト方式により無害化します。レイアウト・表・スタイルは保持し、スクリプト・フレーム・フォームは削除します。表示が崩れる場合のみ無効にしてください。",
+      "saved": "実行時設定を保存しました",
+      "title": "実行時設定",
+      "trustedProxiesHelp": "X-Forwarded-For、Forwarded、X-Real-IP ヘッダーを信頼するリバースプロキシの IP または CIDR。Bichon を直接公開する場合は空にしてください。明示的な BICHON_TRUSTED_PROXIES はこの項目より優先されます。"
+    },
     "sections": {
       "cors": {
         "desc": "クロスオリジンアクセスのルール",

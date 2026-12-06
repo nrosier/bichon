@@ -14,9 +14,6 @@
   <a href="https://bichon.rustmailer.com">
     <img src="https://img.shields.io/badge/WEBSITE-bichon.rustmailer.com-blue?style=for-the-badge" alt="Website">
   </a>
-  <a href="https://docs.google.com/forms/d/e/1FAIpQLScOlwsiUMfyQPBCLW2MLkygdRmAutEgvXDYPzzvEGPz0HFPXQ/viewform">
-    <img src="https://img.shields.io/badge/Roadmap-2026_Survey-blue?style=for-the-badge&logo=googleforms" alt="User Survey">
-  </a>
 </p>
 
 <p align="center">
@@ -72,7 +69,10 @@
 - **Interfaces** — WebUI in 19 languages, OpenAPI 3.0 at `/api-docs`, plus `bichon-cli` and `bichon-admin`.
 - **Deployment** — a single Rust binary or Docker image; no external database, search engine or message queue.
 
+> [!NOTE]
 > **Community vs Pro/Enterprise:** attachment content search, SSO, journaling, the built-in IMAP server, analytics and the compliance workflows are commercial features. See [Editions](https://bichon.rustmailer.com/docs/editions) for the full comparison.
+>
+> **Trying Pro or Enterprise?** The commercial binaries are published as GitHub Release assets on [`rustmailer/bichon-pro-release`](https://github.com/rustmailer/bichon-pro-release/releases/latest) (Windows, Linux x64/arm64, macOS), and as the [`rustmailer/bichon-pro`](https://hub.docker.com/r/rustmailer/bichon-pro) and [`rustmailer/bichon-enterprise`](https://hub.docker.com/r/rustmailer/bichon-enterprise) Docker images. Both start a 30-day trial with no license required.
 
 ## Quick Start
 
@@ -94,7 +94,7 @@ docker run -d \
 Open **[http://localhost:15630](http://localhost:15630)**.
 
 > [!IMPORTANT]
-> Default login: username `admin`, password `admin@bichon`. **Change this immediately** via Settings → Profile.
+> Default login: username `admin`, password `admin@bichon`. On the first local sign-in the default password grants no session: the WebUI requires you to set a new administrator password before it opens. If you are locked out, reset it with `bichon-admin`.
 
 Docker Compose, binary installation, source builds and the full setup guide are in **[Quick Start](https://bichon.rustmailer.com/docs/quick-start)**.
 
@@ -127,7 +127,7 @@ Rust (Tokio, Poem, Tantivy, bichon-blob, memdb) on the backend; React, TypeScrip
 
 ## Roadmap
 
-Planned work is tracked in [GitHub Issues](https://github.com/rustmailer/bichon/issues). Priorities come from the annual [user survey](https://docs.google.com/forms/d/e/1FAIpQLScOlwsiUMfyQPBCLW2MLkygdRmAutEgvXDYPzzvEGPz0HFPXQ/viewform).
+Planned work is tracked in [GitHub Issues](https://github.com/rustmailer/bichon/issues). Community interest — 👍 reactions and comments on an issue — helps us prioritize it.
 
 ## Contributing
 

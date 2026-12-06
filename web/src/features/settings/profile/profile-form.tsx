@@ -37,6 +37,7 @@ import { Button } from '@/components/ui/button'
 import { toast } from '@/hooks/use-toast'
 import { PasswordInput } from '@/components/password-input'
 import { update_user, User } from '@/api/users/api'
+import { avatarDataUrl, compressAvatar } from '@/lib/avatar'
 import { Badge } from '@/components/ui/badge'
 import { FileWithPreview } from '@/hooks/use-file-upload'
 import AvatarUpload from './avatar-upload'
@@ -63,6 +64,11 @@ export function UserProfileForm({ user }: UserProfileFormProps) {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
   const [avatarFile, setAvatarFile] = useState<FileWithPreview | null>(null)
+  const [avatarCleared, setAvatarCleared] = useState(false)
+  // Bumped after a successful save: remounting AvatarUpload drops the file it
+  // is still holding, so the next X acts on the saved avatar instead of
+  // merely discarding that now-stale selection.
+  const [avatarUploadKey, setAvatarUploadKey] = useState(0)
 
   const [permissionsOpen, setPermissionsOpen] = useState(false)
   const [permissionsAccountId, setPermissionsAccountId] = useState<number | undefined>(undefined)
@@ -77,27 +83,32 @@ export function UserProfileForm({ user }: UserProfileFormProps) {
     },
   })
 
-  const avatarSrc = user.avatar
-    ? `data:image/png;base64,${user.avatar}`
-    : undefined
+  const avatarSrc = avatarCleared ? undefined : avatarDataUrl(user.avatar)
 
   const mutation = useMutation({
     mutationFn: async (values: ProfileFormValues) => {
       let avatar_base64: string | undefined
 
       if (avatarFile?.file instanceof File) {
-        avatar_base64 = await fileToBase64(avatarFile.file)
+        // Avatar bytes live in the in-memory database, so shrink the picture
+        // here instead of letting a multi-megabyte original through.
+        const compressed = await compressAvatar(avatarFile.file)
+        avatar_base64 = await fileToBase64(compressed)
       }
 
       return update_user(user.id, {
         ...values,
         avatar_base64,
+        // The server treats a missing `avatar_base64` as "leave it alone",
+        // so clearing a stored picture has to be said explicitly.
+        clear_avatar: !avatar_base64 && avatarCleared ? true : undefined,
       })
     },
     onSuccess: () => {
+      setAvatarFile(null)
+      setAvatarCleared(false)
+      setAvatarUploadKey((key) => key + 1)
       queryClient.invalidateQueries({ queryKey: ['current-user'] })
-      // A password change can clear the default-password bell reminder.
-      queryClient.invalidateQueries({ queryKey: ['system-notifications'] })
       toast({ title: t('settings.profile.toast.updated') })
     },
     onError: (err: AxiosError) => {
@@ -116,13 +127,21 @@ export function UserProfileForm({ user }: UserProfileFormProps) {
       <Form {...form}>
         <form
           onSubmit={form.handleSubmit((values) => mutation.mutate(values))}
-          className="space-y-6 w-full max-w-screen-xl mx-auto px-4 md:px-6"
+          className="w-full max-w-xl space-y-6"
         >
-          <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto_1fr] gap-6">
+          <div className="space-y-6">
             <div className="space-y-6">
               <div className="flex justify-center">
                 <AvatarUpload
-                  onFileChange={setAvatarFile}
+                  key={avatarUploadKey}
+                  onFileChange={(file) => {
+                    setAvatarCleared(false)
+                    setAvatarFile(file)
+                  }}
+                  onClear={() => {
+                    setAvatarFile(null)
+                    setAvatarCleared(true)
+                  }}
                   defaultAvatar={avatarSrc}
                   disabled={mutation.isPending}
                 />
