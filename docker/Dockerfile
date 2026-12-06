@@ -1,4 +1,36 @@
-FROM alpine:3.24
+# syntax=docker/dockerfile:1
+
+# ── Root filesystem ──────────────────────────────────────────────────────────
+# Packages are installed here and the result is copied into an empty image
+# below, so the final image has a single OS layer. Upgrading in place on top of
+# alpine would leave the base layer's original (older, possibly vulnerable)
+# libcrypto3/busybox files in the image, where scanners still find them.
+FROM alpine:3.24 AS rootfs
+
+# Minimum versions with known fixes. apk refuses to resolve anything older, so
+# the build fails instead of shipping a stale package if a mirror lags behind.
+# Raise these when a new advisory lands; `apk upgrade` already takes the newest.
+ARG MIN_OPENSSL=3.5.10-r0
+ARG MIN_BUSYBOX=1.37.0-r32
+
+# ca-certificates for HTTPS certificate verification; curl for the
+# healthcheck; tini as PID 1 so any process reparented to it (the healthcheck
+# runs through a shell) is reaped instead of accumulating as a zombie.
+RUN set -eu; \
+    apk upgrade --no-cache; \
+    apk add --no-cache \
+        ca-certificates curl tini \
+        "libcrypto3>=${MIN_OPENSSL}" "libssl3>=${MIN_OPENSSL}" \
+        "busybox>=${MIN_BUSYBOX}" "busybox-binsh>=${MIN_BUSYBOX}" \
+        "ssl_client>=${MIN_BUSYBOX}"; \
+    apk info -v | grep -E '^(libcrypto3|libssl3|busybox|busybox-binsh|ssl_client)-[0-9]' | sort; \
+    rm -rf /var/cache/apk/* /tmp/*; \
+    mkdir -p /data
+
+# ── Runtime image ────────────────────────────────────────────────────────────
+FROM scratch
+COPY --from=rootfs / /
+
 ARG CRATE_VERSION
 ARG TARGETARCH
 # Build provenance. Both default to empty so a plain `docker build` still works.
@@ -8,6 +40,9 @@ ARG BUILT_AT=""
 # publish it under a repository that does not match. The workflows pass their
 # own repository URL.
 ARG IMAGE_SOURCE="https://github.com/nrosier/bichon"
+
+# `FROM scratch` carries no environment, so restore alpine's.
+ENV PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 
 # Set maintainer metadata
 LABEL maintainer="rustmailer <rustmailer.git@gmail.com>"
@@ -24,34 +59,17 @@ LABEL org.opencontainers.image.version="${CRATE_VERSION}"
 LABEL org.opencontainers.image.revision="${GIT_COMMIT}"
 LABEL org.opencontainers.image.created="${BUILT_AT}"
 
-# Set working directory
-WORKDIR /opt/bichon
-
-# Copy compiled binary (statically linked against musl, so it runs unmodified here)
-COPY ${TARGETARCH}/bichon-server /opt/bichon/bichon-server
+# Compiled binaries (statically linked against musl, so they run unmodified
+# here). --chmod sets the mode in the copy itself; a separate `RUN chmod` would
+# store a second full copy of each binary in a new layer.
+COPY --chmod=0755 ${TARGETARCH}/bichon-server /opt/bichon/bichon-server
 COPY ${TARGETARCH}/LICENSE /opt/bichon/
 # Third-party notices for every binary shipped in this image.
 COPY ${TARGETARCH}/third-party-licenses/ /opt/bichon/third-party-licenses/
 
-
 # cli tools
-COPY ${TARGETARCH}/bichon-cli /usr/local/bin/bichon-cli
-COPY ${TARGETARCH}/bichon-admin /usr/local/bin/bichon-admin
-
-# Set permissions
-RUN chmod +x /opt/bichon/bichon-server
-RUN chmod +x /usr/local/bin/bichon-cli
-RUN chmod +x /usr/local/bin/bichon-admin
-
-
-# Upgrade base packages so already-installed libs (e.g. libssl3/libcrypto3)
-# pick up fixes published after this alpine:3.22 tag was last rebuilt, then
-# install ca-certificates to ensure HTTPS certificate verification works.
-# tini becomes PID 1 so any process reparented to it (the healthcheck runs
-# through a shell) is reaped instead of accumulating as a zombie.
-RUN apk upgrade --no-cache && apk add --no-cache ca-certificates curl tini
-# Create data directory
-RUN mkdir -p /data
+COPY --chmod=0755 ${TARGETARCH}/bichon-cli /usr/local/bin/bichon-cli
+COPY --chmod=0755 ${TARGETARCH}/bichon-admin /usr/local/bin/bichon-admin
 
 # Expose default ports
 EXPOSE 15630
