@@ -33,7 +33,7 @@ use crate::users::acl::RateLimit;
 
 /// Login-family endpoints: twenty attempts per ten minutes per client IP
 /// (one cell back every 30 seconds).
-const LOGIN_QUOTA: u32 = 20;
+pub const LOGIN_QUOTA: u32 = 20;
 const LOGIN_INTERVAL_SECS: u64 = 600;
 
 /// Build a quota meaning "`quota` requests per `interval` seconds".

@@ -464,8 +464,9 @@ mod tests {
 
         // A peer no other test uses, so the process-wide limiter starts empty
         // for this key. The peer is not a trusted proxy (trust is empty in
-        // tests), so the eleven different X-Forwarded-For values must not
+        // tests), so the LOGIN_QUOTA + 1 different X-Forwarded-For values must not
         // create fresh buckets.
+        let quota = bichon_core::utils::rate_limit::LOGIN_QUOTA as usize;
         let peer: SocketAddr = "203.0.113.88:40000".parse().unwrap();
         let payload = serde_json::json!({
             "username": "spoof-probe",
@@ -474,7 +475,7 @@ mod tests {
         let body = serde_json::to_vec(&payload).unwrap();
 
         let mut statuses = Vec::new();
-        for attempt in 0..11 {
+        for attempt in 0..=quota {
             let (http_parts, _) = poem::http::Request::builder()
                 .method(Method::POST)
                 .uri(Uri::from_static("/api/login"))
@@ -496,12 +497,13 @@ mod tests {
         }
 
         assert!(
-            statuses[..10].iter().all(|status| *status != 429),
+            statuses[..quota].iter().all(|status| *status != 429),
             "the limiter must count against the peer, not the spoofed header: {statuses:?}"
         );
         assert_eq!(
-            statuses[10], 429,
-            "the eleventh attempt must be rate-limited despite a fresh spoofed header each time: {statuses:?}"
+            statuses[quota], 429,
+            "attempt {} must be rate-limited despite a fresh spoofed header each time: {statuses:?}",
+            quota + 1
         );
     }
 }
