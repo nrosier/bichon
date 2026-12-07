@@ -5,7 +5,7 @@
 # below, so the final image has a single OS layer. Upgrading in place on top of
 # alpine would leave the base layer's original (older, possibly vulnerable)
 # libcrypto3/busybox files in the image, where scanners still find them.
-FROM alpine:3.24 AS rootfs
+FROM alpine:3.25 AS rootfs
 
 # Minimum versions with known fixes. apk refuses to resolve anything older, so
 # the build fails instead of shipping a stale package if a mirror lags behind.
