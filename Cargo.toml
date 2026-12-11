@@ -87,7 +87,7 @@ time = { version = "0.3", features = [
     "local-offset",
 ] }
 rust-embed = "8.12"
-murmur3 = "0.5.2"
+murmur3 = "0.6.0"
 roaring = "0.12"
 crc32fast = "1.5"
 urlencoding = "2.1.3"
