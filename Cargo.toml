@@ -23,7 +23,7 @@ chrono = "0.4.45"
 clap = { version = "4.6", features = ["derive", "env"] }
 bichon-memdb = { path = "crates/memdb" }
 bichon-blob = { path = "crates/blob" }
-itertools = "0.15.0"
+itertools = "0.16.0"
 ring = { version = "0.17.14", features = ["std"] }
 subtle = "2.6"
 argon2 = "0.5"
@@ -47,7 +47,7 @@ tokio-socks = "0.5.3"
 http = "1.5"
 lol_html = "3.0.3"
 regex = "1.13"
-email_address = "0.2.9"
+email_address = "0.3.0"
 futures = "0.3"
 utf7-imap = "0.3.2"
 mail-parser = { version = '1.0', features = ["serde", "full_encoding"] }
@@ -87,7 +87,7 @@ time = { version = "0.3", features = [
     "local-offset",
 ] }
 rust-embed = "8.12"
-murmur3 = "0.5.2"
+murmur3 = "0.6.0"
 roaring = "0.12"
 crc32fast = "1.5"
 urlencoding = "2.1.3"
