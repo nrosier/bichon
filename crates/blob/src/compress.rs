@@ -15,7 +15,7 @@ pub fn compress(data: &[u8], codec: Codec, threshold: usize, level: i32) -> (Vec
             }
         }
         Codec::Lz4 => {
-            let out = lz4_flex::compress(data);
+            let out = lz4_flex::block::compress(data);
             (out, Codec::Lz4)
         }
         Codec::None => (data.to_vec(), Codec::None),
@@ -36,7 +36,7 @@ pub fn decompress(data: &[u8], codec: Codec, raw_size: usize) -> crate::error::R
                 .map_err(|e| crate::error::Error::Compression(format!("zstd decompress: {}", e)))
         }
         Codec::Lz4 => {
-            lz4_flex::decompress(data, raw_size)
+            lz4_flex::block::decompress(data, raw_size)
                 .map_err(|e| crate::error::Error::Compression(format!("lz4 decompress: {}", e)))
         }
     }
