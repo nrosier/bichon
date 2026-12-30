@@ -21,6 +21,7 @@ import {
   BarChart3,
   Download,
   FileCheck2,
+  FileText,
   Fingerprint,
   FolderOpen,
   Gauge,
@@ -39,12 +40,13 @@ import { useTranslation } from 'react-i18next'
 import { useCurrentUser } from '@/hooks/use-current-user'
 import { useEdition } from '@/hooks/use-edition'
 import { type SidebarData } from '../types'
+import type { LinkProps } from '@tanstack/react-router'
 
 export function useSidebarData(): SidebarData {
   const { t } = useTranslation()
 
   const { require_any_permission } = useCurrentUser()
-  const { isPro, isEnterprise } = useEdition()
+  const { isPro, isEnterprise, isDesktop, documentsEnabled } = useEdition()
 
   return {
     navGroups: [
@@ -86,6 +88,22 @@ export function useSidebarData(): SidebarData {
             icon: Paperclip,
           },
           {
+            title: t('navigation.documents', 'Documents'),
+            url: '/documents' as LinkProps['to'],
+            icon: FileText,
+            badge: isDesktop ? 'Pro' : t('navigation.new', 'NEW'),
+            visible:
+              (isPro || isDesktop) &&
+              documentsEnabled &&
+              require_any_permission([
+                'system:root',
+                'user:manage',
+                'data:read:all',
+                'data:read',
+                'account:manage',
+              ]),
+          },
+          {
             title: t('navigation.analytics', 'Analytics'),
             url: '/analytics',
             icon: BarChart3,
@@ -105,7 +123,13 @@ export function useSidebarData(): SidebarData {
             title: t('import.title', 'Import'),
             url: '/import',
             icon: Upload,
-            visible: require_any_permission(['data:import:batch']),
+            // Mailbox writes stay implied by system:root (unlike mail-content
+            // permissions), and the built-in Admin role carries root without
+            // the scoped import string, so match the backend rule here.
+            visible: require_any_permission([
+              'data:import:batch',
+              'system:root',
+            ]),
           },
           {
             title: t('export_tasks.title', 'Export Tasks'),
@@ -127,6 +151,11 @@ export function useSidebarData(): SidebarData {
             title: t('navigation.oauth2'),
             url: '/oauth2',
             icon: IdCard,
+            visible: require_any_permission([
+              'system:root',
+              'account:create',
+              'account:manage',
+            ]),
           },
         ],
       },
@@ -139,7 +168,8 @@ export function useSidebarData(): SidebarData {
             title: t('navigation.users'),
             url: '/users',
             icon: Users2,
-            visible: require_any_permission(['system:root', 'user:manage']),
+            // Single-user desktop build: no user/role administration.
+            visible: !isDesktop && require_any_permission(['system:root', 'user:manage']),
           },
         ],
       },
@@ -168,11 +198,14 @@ export function useSidebarData(): SidebarData {
             title: t('navigation.integrity', 'Integrity'),
             url: '/integrity',
             icon: ShieldCheck,
+            // Desktop keeps the entry visible while Free: existing reports stay
+            // readable and the page explains how to unlock new checks.
+            badge: isDesktop ? 'Pro' : undefined,
             // The backend serves integrity checks from the Pro edition up
             // (bichon-pro integrity.rs) and the page itself gates on isPro;
             // isEnterprise here hid the entry for plain-Pro installs.
             visible:
-              isPro &&
+              (isPro || isDesktop) &&
               require_any_permission([
                 'system:root',
                 'account:manage:all',

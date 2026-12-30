@@ -126,6 +126,10 @@ function describe_result_item(item: ApprovalResultItem): string {
         }`
       case 'retention':
         return `account #${item.account_id}: ${item.error ?? 'unknown'}`
+      case 'documents_batch':
+        return `documents batch: ${item.error ?? 'unknown'}`
+      case 'documents_settings':
+        return `document library: ${item.error ?? 'unknown'}`
     }
   }
   return `${item.email || `#${item.account_id}`}: ${item.error ?? 'unknown'}`
@@ -389,7 +393,7 @@ export default function ApprovalsPage() {
               {isLoading && !pending ? (
                 <TableSkeleton rows={3} />
               ) : rows.length === 0 ? (
-                <div className='flex items-center justify-center gap-2 rounded border p-6 text-xs text-muted-foreground'>
+                <div className='flex items-center justify-center gap-2 rounded-sm border p-6 text-xs text-muted-foreground'>
                   <Check className='h-4 w-4' />
                   {t('approvals.noPending', 'Nothing is awaiting approval.')}
                 </div>
@@ -430,7 +434,10 @@ export default function ApprovalsPage() {
                           <TargetDescription target={req.target} />
                         </TableCell>
                         <TableCell className='max-w-md'>
-                          <span className='line-clamp-2 text-muted-foreground'>
+                          <span
+                            className='line-clamp-2 text-muted-foreground'
+                            title={req.reason || undefined}
+                          >
                             {req.reason || '—'}
                           </span>
                         </TableCell>

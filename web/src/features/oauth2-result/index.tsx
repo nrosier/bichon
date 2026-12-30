@@ -24,6 +24,7 @@ import { AlertCircle, CheckCircle2, Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "react-i18next";
 import { toSearchParams } from "@/lib/utils";
+import { resolveApiUrl } from "@/api/branding/api";
 
 export default function OAuth2Result() {
     const { t } = useTranslation();
@@ -51,8 +52,8 @@ export default function OAuth2Result() {
                                         <AlertCircle className="h-12 w-12 flex-shrink-0 mt-0.5 text-red-500" />
                                         <div className="ml-3 flex-1">
                                             <h3 className="text-sm font-medium">{t('oauth2.error')}</h3>
-                                            <div className="mt-2 text-sm bg-gray-100 dark:bg-gray-800 rounded p-4">
-                                                <code className="whitespace-pre-wrap text-sm font-mono break-all rounded p-2">
+                                            <div className="mt-2 text-sm bg-gray-100 dark:bg-gray-800 rounded-sm p-4">
+                                                <code className="whitespace-pre-wrap text-sm font-mono break-all rounded-sm p-2">
                                                     {message?.replace(/\\n/g, "\n").replace(/\\"/g, "") || t('oauth2.unknownError')}
                                                 </code>
                                             </div>
@@ -61,10 +62,10 @@ export default function OAuth2Result() {
                                 </div>
                                 <div className="flex justify-center gap-4 pt-2">
                                     <Button variant="outline" asChild>
-                                        <a href="/oauth2">{t('oauth2.tryAgain')}</a>
+                                        <a href={resolveApiUrl('/oauth2')}>{t('oauth2.tryAgain')}</a>
                                     </Button>
                                     <Button variant="link" asChild>
-                                        <a href="/">{t('oauth2.goHome')}</a>
+                                        <a href={resolveApiUrl('/')}>{t('oauth2.goHome')}</a>
                                     </Button>
                                 </div>
                             </CardContent>
@@ -90,7 +91,7 @@ export default function OAuth2Result() {
                                 </div>
                                 <div className="flex justify-center pt-2">
                                     <Button asChild>
-                                        <a href="/accounts">{t('oauth2.goToAccounts')}</a>
+                                        <a href={resolveApiUrl('/accounts')}>{t('oauth2.goToAccounts')}</a>
                                     </Button>
                                 </div>
                             </CardContent>
@@ -116,7 +117,7 @@ export default function OAuth2Result() {
                                 </div>
                                 <div className="flex justify-center pt-2">
                                     <Button variant="outline" asChild>
-                                        <a href="/oauth2">{t('oauth2.backToLogin')}</a>
+                                        <a href={resolveApiUrl('/oauth2')}>{t('oauth2.backToLogin')}</a>
                                     </Button>
                                 </div>
                             </CardContent>

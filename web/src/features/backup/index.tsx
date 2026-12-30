@@ -494,6 +494,19 @@ export default function BackupPage() {
                           {status.last_error}
                         </div>
                       )}
+                      {status?.overdue_at && (
+                        <div
+                          className='flex items-center gap-1 truncate text-xs text-destructive'
+                          title={t('backup.overdueSince', {
+                            date: formatTime(status.overdue_at),
+                          })}
+                        >
+                          <AlertTriangle className='h-3.5 w-3.5 shrink-0' />
+                          {t('backup.overdueSince', {
+                            date: formatTime(status.overdue_at),
+                          })}
+                        </div>
+                      )}
                       {status?.target && (
                         <div
                           className='truncate text-xs text-muted-foreground'
@@ -517,7 +530,7 @@ export default function BackupPage() {
                       </div>
                       {status?.schedule && (
                         <div className='truncate' title={status.schedule}>
-                          <code className='rounded bg-muted px-1.5 py-0.5 text-xs'>
+                          <code className='rounded-sm bg-muted px-1.5 py-0.5 text-xs'>
                             {status.schedule}
                           </code>
                         </div>
@@ -555,7 +568,7 @@ export default function BackupPage() {
                       <div className='truncate text-sm'>
                         {status?.last_manifest_id ? (
                           <code
-                            className='rounded bg-muted px-1.5 py-0.5 text-xs'
+                            className='rounded-sm bg-muted px-1.5 py-0.5 text-xs'
                             title={status.last_manifest_id}
                           >
                             {status.last_manifest_id}
@@ -757,7 +770,7 @@ export default function BackupPage() {
                             <TableCell>
                               {record.summary?.manifest_id ? (
                                 <div>
-                                  <code className='rounded bg-muted px-1.5 py-0.5 text-xs'>
+                                  <code className='rounded-sm bg-muted px-1.5 py-0.5 text-xs'>
                                     {record.summary.manifest_id}
                                   </code>
                                   <div className='mt-0.5 text-xs text-muted-foreground'>

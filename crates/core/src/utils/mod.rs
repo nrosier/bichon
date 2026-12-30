@@ -25,9 +25,11 @@ use rand::{rng, RngExt};
 
 use super::error::code::ErrorCode;
 
+pub mod disk;
 pub mod encrypt;
 pub mod html;
 pub mod net;
+pub mod private_fs;
 pub mod rate_limit;
 pub mod totp;
 pub mod shutdown;
@@ -138,15 +140,6 @@ macro_rules! run_with_timeout {
             Ok(result) => Ok(result),
             Err(_) => Err($err_msg),
         }
-    }};
-}
-
-#[macro_export]
-macro_rules! free_memory {
-    () => {{
-        let mut sys = sysinfo::System::new_all();
-        sys.refresh_memory();
-        sys.free_memory()
     }};
 }
 

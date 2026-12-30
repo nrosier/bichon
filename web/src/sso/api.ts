@@ -37,9 +37,11 @@ export interface OidcHandoffResult extends LoginResult {
  * The login and logout endpoints answer with a redirect to the identity
  * provider, which only the browser can follow — so those are full-page
  * navigations rather than XHR, and they need the same prefix axios applies.
+ * axios's base is "/" at the site root, so its trailing slash is dropped:
+ * "/" + "/api/..." would be the protocol-relative URL "//api/...".
  */
 export const backend_url = (path: string): string =>
-  `${axiosInstance.defaults.baseURL ?? ''}${path}`
+  `${(axiosInstance.defaults.baseURL ?? '').replace(/\/+$/, '')}${path}`
 
 export const oidc_config = async (): Promise<OidcConfigInfo> => {
   const response = await axiosInstance.get<OidcConfigInfo>(

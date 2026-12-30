@@ -21,7 +21,9 @@ use std::collections::BTreeMap;
 use crate::common::auth::WrappedContext;
 use crate::rest::api::ApiTags;
 use crate::rest::ApiResult;
+use bichon_core::error::code::ErrorCode;
 use bichon_core::ext::event_bus::{emit, Event};
+use bichon_core::raise_error;
 use bichon_core::saved_search::SavedSearchModel;
 use bichon_core::token::AccessTokenModel;
 use bichon_core::users::minimal::MinimalUser;
@@ -77,6 +79,10 @@ impl UsersApi {
         context: WrappedContext,
     ) -> ApiResult<Json<UserRole>> {
         context.require_permission(None, Permission::USER_MANAGE)?;
+        // A role template may only contain permissions the caller holds; this
+        // is what keeps a privacy administrator from minting a data role and
+        // assigning it to themselves (#451 follow-up).
+        context.ensure_can_grant_permissions(&payload.0.permissions)?;
         let role = UserRole::create(payload.0)?;
         emit(Event::RoleCreated {
             created_by: context.user.username.clone(),
@@ -97,9 +103,19 @@ impl UsersApi {
     ) -> ApiResult<()> {
         let id = id.0;
         context.require_permission(None, Permission::USER_MANAGE)?;
-        let role = UserRole::list_all()?
-            .into_iter()
-            .find(|r| r.id == id)
+        let existing = UserRole::find(id)?;
+        // Editing a role's permissions changes what every current holder can
+        // do, so the new list must stay within the caller's own permissions.
+        // Built-in role permissions are immutable and `UserRole::update`
+        // rejects them with its own error.
+        if let Some(role) = &existing {
+            if !role.is_builtin {
+                if let Some(permissions) = &payload.0.permissions {
+                    context.ensure_can_grant_permissions(permissions)?;
+                }
+            }
+        }
+        let role = existing
             .map(|r| r.name)
             .unwrap_or_else(|| format!("role-{id}"));
         UserRole::update(id, payload.0)?;
@@ -167,6 +183,8 @@ impl UsersApi {
         context: WrappedContext,
     ) -> ApiResult<Json<UserView>> {
         context.require_permission(None, Permission::USER_MANAGE)?;
+        context.ensure_can_grant_global_roles(&payload.0.global_roles)?;
+        context.ensure_can_grant_account_roles(&payload.0.account_access_map)?;
         let user = UserModel::create(payload.0)?;
         emit(Event::UserCreated {
             created_by: context.user.username.clone(),
@@ -194,6 +212,33 @@ impl UsersApi {
             update_data.global_roles = None;
             update_data.account_access_map = None;
             update_data.acl = None;
+        }
+        // Same escalation guard as `create_user`: a role assignment may not
+        // exceed what the caller holds. Self-update is included — without
+        // this a privacy administrator could grant themselves a data role.
+        if let Some(roles) = &update_data.global_roles {
+            context.ensure_can_grant_global_roles(roles)?;
+        }
+        if let Some(map) = &update_data.account_access_map {
+            context.ensure_can_grant_account_roles(map)?;
+        }
+        // Changing another user's credentials or sign-in identity is acting
+        // as them. Role grants are checked above; without this a privacy
+        // administrator could reset the password of a mail-reading user and
+        // sign in as them.
+        if current_user_id != target_id
+            && (update_data.password.is_some()
+                || update_data.username.is_some()
+                || update_data.email.is_some()
+                || update_data.acl.is_some())
+        {
+            let target = UserModel::find(target_id)?.ok_or_else(|| {
+                raise_error!(
+                    format!("User {target_id} not found."),
+                    ErrorCode::ResourceNotFound
+                )
+            })?;
+            context.ensure_can_act_as(&target)?;
         }
         // An administrator resetting someone else's password must sign that
         // account out; a user editing their own profile keeps the session.

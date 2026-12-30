@@ -813,11 +813,25 @@ async fn extract_envelope_core(
         &ea.envelope.message_id,
         &ea.envelope.content_hash,
     );
-    ENVELOPE_MANAGER.queue(doc).await;
-    DEDUP_CACHE.insert(account_id, mailbox_id, &email_content_hash);
-    for doc in attachment_docs {
-        ATTACHMENT_MANAGER.queue(doc).await;
-    }
+    // Finalize in a detached task: if the HTTP request is cancelled by the
+    // server timeout right here, dropping our future must not leave a half-queued
+    // email (envelope document queued, attachment documents or dedup entry
+    // missing). The task keeps running to completion once started.
+    let dedup_hash = email_content_hash.clone();
+    tokio::spawn(async move {
+        ENVELOPE_MANAGER.queue(doc).await;
+        DEDUP_CACHE.insert(account_id, mailbox_id, &dedup_hash);
+        for doc in attachment_docs {
+            ATTACHMENT_MANAGER.queue(doc).await;
+        }
+    })
+    .await
+    .map_err(|e| {
+        raise_error!(
+            format!("finalize ingest task failed: {e:#?}"),
+            ErrorCode::InternalError
+        )
+    })?;
     Ok(ExtractOutcome::Imported)
 }
 
@@ -1113,6 +1127,10 @@ pub fn strip_attachment_bodies(
 
             if (!inline || !has_cid)
                 && should_extract
+                // New attachment text is only extracted while the edition's
+                // extraction gate allows it (desktop Free does not produce new
+                // `f_text`; existing text stays searchable).
+                && crate::ext::license_gate::attachment_text_extraction_allowed()
                 && contents.len() <= crate::ext::text_extractor::max_extract_bytes()
                 && crate::ext::text_extractor::should_try_extract(&file_type, &ext)
             {

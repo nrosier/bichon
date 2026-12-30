@@ -55,6 +55,7 @@ import { Input } from '@/components/ui/input'
 import { useToast } from '@/hooks/use-toast'
 import { access_assign, AccountModel } from '@/api/account/api'
 import { list_account_roles, list_minimal_users, MinimalUser, UserRole } from '@/api/users/api'
+import { roleDisplayName } from '@/lib/role-name'
 
 interface Props {
     currentRow: AccountModel
@@ -183,7 +184,7 @@ export function AccountAccessAssignmentDialog({
                                             <SelectContent>
                                                 {roles && roles.map((role) => (
                                                     <SelectItem key={role.id} value={role.id.toString()}>
-                                                        {role.name}
+                                                        {roleDisplayName(role.name)}
                                                     </SelectItem>
                                                 ))}
                                             </SelectContent>

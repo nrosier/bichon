@@ -40,6 +40,10 @@ const emptyConfig: SsoConfigView = {
   client_secret_set: false,
   redirect_uri: null,
   allowed_email_domains: [],
+  ca_path: null,
+  use_system_ca: false,
+  ca_certificates: null,
+  system_ca_certificates: null,
   configured: false,
   active: false,
   updated_at: 0,
@@ -56,7 +60,7 @@ describe('SsoSettings', () => {
   it('loads the configuration once and does not refetch on form resets', async () => {
     render(<SsoSettings />)
 
-    await screen.findByText('Single Sign-On (OIDC)')
+    await screen.findByText('SSO enabled')
     // Let any post-reset render/effect settle; a `[form]` dependency here
     // produced an endless GET loop in a real browser.
     await waitFor(() => expect(get_sso_config).toHaveBeenCalledTimes(1))
@@ -75,9 +79,9 @@ describe('SsoSettings', () => {
   it('blocks enabling SSO with empty fields and shows messages under the form', async () => {
     const user = userEvent.setup()
     render(<SsoSettings />)
-    await screen.findByText('Single Sign-On (OIDC)')
+    await screen.findByText('SSO enabled')
 
-    await user.click(screen.getByRole('switch'))
+    await user.click(screen.getAllByRole('switch')[0])
     await user.click(
       screen.getByRole('button', { name: /save configuration/i }),
     )

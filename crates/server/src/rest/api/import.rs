@@ -23,10 +23,10 @@ use bichon_core::{
     error::code::ErrorCode,
     ext::event_bus::{emit, Event},
     import::{
-        check_temp_disk_space, detect_text_file, get_import_progress,
+        check_temp_disk_space, claim_progress_owner, detect_text_file, get_import_progress,
         history::{save_import_history, MAX_HISTORY_PER_USER},
-        process_uploaded_file, update_progress, BatchEmlRequest, BatchEmlResult, FileFormat,
-        ImportEmls, ImportHistory, ImportProgress, ImportStatus, MAX_WEB_EML_BYTES,
+        process_uploaded_file, progress_owner, update_progress, BatchEmlRequest, BatchEmlResult,
+        FileFormat, ImportEmls, ImportHistory, ImportProgress, ImportStatus, MAX_WEB_EML_BYTES,
     },
     raise_error,
     settings::{dir::DATA_DIR_MANAGER, runtime},
@@ -45,6 +45,17 @@ use crate::{
     common::auth::WrappedContext,
     rest::{api::ApiTags, ApiResult},
 };
+
+/// Upload size limits shown on the WebUI import page.
+///
+/// Any authenticated user may read these non-sensitive numbers so account
+/// managers can import into their own NoSync accounts without access to the
+/// root-only `/system-configurations` endpoint.
+#[derive(Debug, Clone, poem_openapi::Object)]
+pub struct ImportLimits {
+    pub web_mbox_upload_limit_mb: u64,
+    pub web_pst_upload_limit_mb: u64,
+}
 
 pub struct ImportApi;
 
@@ -207,6 +218,7 @@ impl ImportApi {
                 .unwrap_or_default()
                 .as_nanos()
         );
+        claim_progress_owner(&import_id, context.user.id);
         let temp_path = DATA_DIR_MANAGER
             .temp_dir
             .join(format!("import_{}.tmp", import_id));
@@ -303,10 +315,14 @@ impl ImportApi {
         import_id: Path<String>,
         context: WrappedContext,
     ) -> ApiResult<Json<ImportProgress>> {
-        let _ = context; // progress queries don't need per-account auth
+        // Progress belongs to the user who started the import. A missing id
+        // and someone else's id answer identically, so the endpoint cannot be
+        // used to probe for other users' imports.
         match get_import_progress(&import_id.0) {
-            Some(progress) => Ok(Json(progress)),
-            None => Err(raise_error!(
+            Some(progress) if progress_owner(&import_id.0) == Some(context.user.id) => {
+                Ok(Json(progress))
+            }
+            _ => Err(raise_error!(
                 format!("Import {} not found.", import_id.0),
                 ErrorCode::ResourceNotFound
             ))?,
@@ -322,6 +338,25 @@ impl ImportApi {
     async fn check_disk_space(&self, _context: WrappedContext) -> ApiResult<Json<u64>> {
         let free = check_temp_disk_space()?;
         Ok(Json(free))
+    }
+
+    /// Upload size limits for the WebUI import page.
+    ///
+    /// Available to any authenticated user so non-root account managers can
+    /// import into their own NoSync accounts.
+    #[oai(
+        path = "/import-limits",
+        method = "get",
+        operation_id = "get_import_limits"
+    )]
+    async fn get_import_limits(
+        &self,
+        _context: WrappedContext,
+    ) -> ApiResult<Json<ImportLimits>> {
+        Ok(Json(ImportLimits {
+            web_mbox_upload_limit_mb: runtime::web_mbox_upload_limit_mb(),
+            web_pst_upload_limit_mb: runtime::web_pst_upload_limit_mb(),
+        }))
     }
 
     /// List import history for the current user (latest first, up to 5
