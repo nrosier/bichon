@@ -102,7 +102,11 @@ skip-tree = []
 unknown-registry = "deny"
 unknown-git = "deny"
 allow-registry = ["https://github.com/rust-lang/crates.io-index"]
-allow-git = []
+allow-git = [
+    # PST import (crates/core) since upstream d840a62c. Pinned to a rev in
+    # crates/core/Cargo.toml; allowed by URL so the rest of the org is not.
+    "https://github.com/storytold/craft-libs",
+]
 
 # The project's own forks (async-imap, outlook-pst-rs) are pulled straight from
 # git. Allowing the org rather than the two URLs keeps unknown-git = "deny"

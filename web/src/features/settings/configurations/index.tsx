@@ -49,8 +49,11 @@ import {
   type RuntimeSettingsUpdate,
 } from "@/api/system/api"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
+import { Navigate } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
+import { useEdition } from "@/hooks/use-edition"
 import { useToast } from "@/hooks/use-toast"
+import { runtimeSettingsSchema } from "@/features/settings/configurations/schema"
 
 // const formatMB = (bytes?: number) => {
 //   if (!bytes) return "—"
@@ -218,32 +221,32 @@ function RuntimeSettingsCard() {
       .split(",")
       .map((entry) => entry.trim())
       .filter(Boolean)
-  // A light pre-check only; the server validates the full IP/CIDR grammar.
-  const proxyEntryLooksValid = (entry: string) =>
-    entry === "*" || /^[0-9a-fA-F:.]+(\/\d{1,3})?$/.test(entry)
 
-  // Mirror the server-side bounds so a bad value is caught before the request.
-  const valid = {
-    proxies: splitProxies(proxyText).every(proxyEntryLooksValid),
-    smtp_port: form.smtp_port >= 1 && form.smtp_port <= 65535,
-    token:
-      form.webui_token_expiration_hours >= 1 &&
-      form.webui_token_expiration_hours <= 8760,
-    sync:
-      form.sync_concurrency == null ||
-      (form.sync_concurrency >= 1 && form.sync_concurrency <= 1024),
-    imap:
-      form.imap_timeout_seconds >= 0 && form.imap_timeout_seconds <= 86400,
-    mbox:
-      form.web_mbox_upload_limit_mb >= 1 &&
-      form.web_mbox_upload_limit_mb <= 102400,
-    pst:
-      form.web_pst_upload_limit_mb >= 1 &&
-      form.web_pst_upload_limit_mb <= 102400,
+  // Validate the payload Save would send, not the raw widget state:
+  // `proxyText` is split into entries and an empty CA path means "clear".
+  const saveCandidate: RuntimeSettingsUpdate = {
+    ...form,
+    trusted_proxies: splitProxies(proxyText),
+    imap_ca_path: form.imap_ca_path ?? "",
   }
-  const allValid = Object.values(valid).every(Boolean)
+  const validation = runtimeSettingsSchema.safeParse(saveCandidate)
+  const invalidFields = new Set(
+    validation.success
+      ? []
+      : validation.error.issues.map((issue) => String(issue.path[0]))
+  )
+  const valid = {
+    proxies: !invalidFields.has("trusted_proxies"),
+    smtp_port: !invalidFields.has("smtp_port"),
+    token: !invalidFields.has("webui_token_expiration_hours"),
+    sync: !invalidFields.has("sync_concurrency"),
+    imap: !invalidFields.has("imap_timeout_seconds"),
+    mbox: !invalidFields.has("web_mbox_upload_limit_mb"),
+    pst: !invalidFields.has("web_pst_upload_limit_mb"),
+    imapCa: !invalidFields.has("imap_ca_path"),
+  }
   const fieldClass = (ok: boolean, extra = "") =>
-    `h-8 w-28 text-right ${ok ? "" : "border-destructive focus-visible:ring-destructive"} ${extra}`.trim()
+    `h-8 w-28 text-right text-xs md:text-xs ${ok ? "" : "border-destructive focus-visible:ring-destructive"} ${extra}`.trim()
 
   const applyResult = async (
     result: Awaited<ReturnType<typeof update_runtime_settings>>,
@@ -263,7 +266,7 @@ function RuntimeSettingsCard() {
   }
 
   const save = async () => {
-    if (!allValid) {
+    if (!validation.success) {
       toast({
         variant: "destructive",
         title: t("common.op_failed"),
@@ -272,22 +275,9 @@ function RuntimeSettingsCard() {
       return
     }
     setSaving(true)
-    const payload: RuntimeSettingsUpdate = {
-      smtp_enabled: form.smtp_enabled,
-      smtp_port: form.smtp_port,
-      smtp_encryption: form.smtp_encryption,
-      smtp_auth_required: form.smtp_auth_required,
-      webui_token_expiration_hours: form.webui_token_expiration_hours,
-      sync_concurrency: form.sync_concurrency,
-      imap_timeout_seconds: form.imap_timeout_seconds,
-      web_mbox_upload_limit_mb: form.web_mbox_upload_limit_mb,
-      web_pst_upload_limit_mb: form.web_pst_upload_limit_mb,
-      sanitize_email_html: form.sanitize_email_html,
-      trusted_proxies: splitProxies(proxyText),
-    }
     try {
       await applyResult(
-        await update_runtime_settings(payload),
+        await update_runtime_settings(validation.data),
         "systemConfig.runtime.saved"
       )
     } catch (err) {
@@ -359,7 +349,7 @@ function RuntimeSettingsCard() {
               patch({ smtp_encryption: value as RuntimeSettings["smtp_encryption"] })
             }
           >
-            <SelectTrigger className="h-8 w-32">
+            <SelectTrigger className="h-8 w-32 text-xs">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -510,7 +500,7 @@ function RuntimeSettingsCard() {
         <Input
           disabled={locked.has("trusted_proxies")}
           aria-invalid={!valid.proxies}
-          className={`mt-1.5 h-8 ${
+          className={`mt-1.5 h-8 text-xs md:text-xs ${
             valid.proxies ? "" : "border-destructive focus-visible:ring-destructive"
           }`.trim()}
           placeholder="127.0.0.1, 10.0.0.0/8"
@@ -520,6 +510,60 @@ function RuntimeSettingsCard() {
         <p className="mt-1 text-[11px] text-muted-foreground">
           {t("systemConfig.runtime.trustedProxiesHelp")}
         </p>
+      </div>
+      <div className="py-2.5 border-b border-border/40">
+        <div className="flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            <span className="text-xs font-medium text-muted-foreground font-mono">
+              IMAP_CA_PATH
+            </span>
+            <p className="mt-1 text-[11px] text-muted-foreground">
+              {t("systemConfig.runtime.imapCaFileHelp")}
+            </p>
+          </div>
+          {form.imap_ca_certificates != null && (
+            <span className="shrink-0 pt-0.5 text-[11px] text-muted-foreground">
+              {t("systemConfig.runtime.caCertificatesLoaded", {
+                value: form.imap_ca_certificates,
+              })}
+            </span>
+          )}
+        </div>
+        <Input
+          aria-invalid={!valid.imapCa}
+          className={`mt-1.5 h-8 font-mono text-xs md:text-xs ${
+            valid.imapCa ? "" : "border-destructive focus-visible:ring-destructive"
+          }`.trim()}
+          placeholder="/etc/bichon/ca.d or /etc/bichon/corp-ca.pem"
+          value={form.imap_ca_path ?? ""}
+          onChange={(e) => patch({ imap_ca_path: e.target.value })}
+        />
+      </div>
+      <div className="py-2.5 border-b border-border/40">
+        <div className="flex items-center justify-between gap-4">
+          <div className="min-w-0">
+            <span className="text-xs font-medium text-muted-foreground font-mono">
+              IMAP_USE_SYSTEM_CA
+            </span>
+            <p className="mt-1 text-[11px] text-muted-foreground">
+              {t("systemConfig.runtime.imapUseSystemCaHelp")}
+            </p>
+            {form.imap_use_system_ca &&
+              form.imap_system_ca_certificates != null && (
+                <p className="mt-1 text-[11px] text-muted-foreground">
+                  {t("systemConfig.runtime.caCertificatesLoaded", {
+                    value: form.imap_system_ca_certificates,
+                  })}
+                </p>
+              )}
+          </div>
+          <Switch
+            checked={form.imap_use_system_ca}
+            onCheckedChange={(checked) =>
+              patch({ imap_use_system_ca: checked })
+            }
+          />
+        </div>
       </div>
       <div className="flex items-center justify-end gap-2 border-t py-3">
         <Button variant="outline" size="sm" onClick={reset} disabled={saving}>
@@ -535,10 +579,16 @@ function RuntimeSettingsCard() {
 
 export default function ServerConfigurationsPage() {
   const { t } = useTranslation()
+  const { isDesktop } = useEdition()
   const { data, isLoading, isError } = useQuery({
     queryKey: ["system-configurations"],
     queryFn: get_system_configurations,
   })
+
+  // Server/operator configuration: not exposed in the single-user desktop app.
+  if (isDesktop) {
+    return <Navigate to='/settings/appearance' replace />
+  }
 
   if (isError || (!isLoading && !data)) {
     return (

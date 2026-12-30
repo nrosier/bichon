@@ -25,7 +25,7 @@ import {
   type SettingsNavItem,
 } from './components/nav-model'
 import { SettingsMobileNav, SettingsRail } from './components/settings-nav'
-import { BadgeCheck, Brush, Building2, FileCode2, Fingerprint, Inbox, KeyRound, LockKeyhole, Palette, Radar, SettingsIcon, ShieldCheck, UserCog, Users, Waypoints } from 'lucide-react'
+import { BadgeCheck, Bot, Brush, Building2, FileCode2, FileText, Fingerprint, Inbox, KeyRound, LockKeyhole, Palette, Radar, RefreshCw, SettingsIcon, ShieldCheck, UserCog, Users, Waypoints } from 'lucide-react'
 import { FixedHeader } from '@/components/layout/fixed-header'
 import { useCurrentUser } from '@/hooks/use-current-user'
 import { useEdition } from '@/hooks/use-edition'
@@ -39,7 +39,7 @@ const iconSize = 16
 export default function Settings() {
   const { t } = useTranslation()
   const { canGlobal } = useCurrentUser()
-  const { isPro, isEnterprise, ssoSupported } = useEdition()
+  const { isPro, isEnterprise, ssoSupported, isDesktop } = useEdition()
   const { pathname } = useLocation()
   const topNav = useIsTopNav()
 
@@ -59,6 +59,7 @@ export default function Settings() {
       href: '/settings/profile',
       icon: <UserCog size={iconSize} />,
       group: groups.account,
+      visible: !isDesktop,
     },
     {
       title: t('settings.sidebar.access'),
@@ -66,6 +67,7 @@ export default function Settings() {
       icon: <ShieldCheck size={iconSize} />,
       group: groups.account,
       wide: true,
+      visible: !isDesktop,
     },
     {
       // Per-user security setting: every user manages their own authenticator.
@@ -73,6 +75,7 @@ export default function Settings() {
       href: '/settings/mfa',
       icon: <LockKeyhole size={iconSize} />,
       group: groups.account,
+      visible: !isDesktop,
     },
     {
       title: t('settings.appearance.title'),
@@ -85,6 +88,7 @@ export default function Settings() {
       href: '/settings/api-tokens',
       icon: <KeyRound size={iconSize} />,
       group: groups.account,
+      visible: !isDesktop,
     },
     {
       title: t('settings.sidebar.sso', 'Single Sign-On'),
@@ -99,6 +103,15 @@ export default function Settings() {
       icon: <Building2 size={iconSize} />,
       group: groups.authentication,
       visible: isPro && (canGlobal('system:root') || canGlobal('user:manage')),
+    },
+    {
+      title: t('settings.sidebar.mcp', 'AI access (MCP)'),
+      href: '/settings/mcp',
+      icon: <Bot size={iconSize} />,
+      group: groups.integrations,
+      wide: true,
+      badge: isDesktop ? 'Pro' : undefined,
+      visible: (isPro || isDesktop) && (canGlobal('system:root') || canGlobal('user:manage')),
     },
     {
       title: t('settings.sidebar.siem', 'SIEM'),
@@ -148,7 +161,22 @@ export default function Settings() {
       href: '/settings/configurations',
       group: groups.administration,
       wide: true,
-      visible: canGlobal('system:root'),
+      visible: !isDesktop && canGlobal('system:root'),
+    },
+    {
+      title: t('settings.sidebar.documents', 'Documents'),
+      href: '/settings/documents',
+      icon: <FileText size={iconSize} />,
+      group: groups.administration,
+      visible: (isPro || isDesktop) && (canGlobal('system:root') || canGlobal('user:manage')),
+    },
+    {
+      // Pro-only: Community always checks for updates and has no switch.
+      title: t('settings.sidebar.updates', 'Update checks'),
+      href: '/settings/updates',
+      icon: <RefreshCw size={iconSize} />,
+      group: groups.administration,
+      visible: isPro && (canGlobal('system:root') || canGlobal('user:manage')),
     },
     {
       title: t('navigation.license'),
@@ -163,6 +191,7 @@ export default function Settings() {
       icon: <FileCode2 size={iconSize} />,
       group: groups.developer,
       wide: true,
+      visible: !isDesktop,
     },
   ].filter((item) => item.visible !== false)
 
@@ -188,7 +217,7 @@ export default function Settings() {
         style={{ height: topNav ? 'calc(100svh - 3.5rem)' : 'calc(100svh - 4rem)' }}
       >
         <div className='mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col overflow-hidden'>
-          <div className='flex min-h-0 flex-1 overflow-hidden rounded-xl border border-border/70'>
+          <div className='flex min-h-0 flex-1 overflow-hidden rounded-lg border border-border/70'>
             <SettingsRail groups={navGroups} activeHref={activeHref} />
 
             <div className='flex min-w-0 flex-1 flex-col'>

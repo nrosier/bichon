@@ -24,6 +24,11 @@
 //! enabled. Both are gated on `system:root` **or** `backup:manage` (admins
 //! pass automatically), so an existing install needs no role migration.
 //!
+//! Operations that can move mail data off the server — changing the target
+//! (`POST /config`), triggering a run, and downloading the audit export —
+//! additionally require `data:read:all` (#451): a privacy administrator
+//! (root without mail access) must not be able to exfiltrate the archive.
+//!
 //! The browser shows restore points straight from the configured target
 //! ([`BackupEngine`], design doc §9): every committed manifest with its
 //! object composition, plus direct download of the audit delta JSONL.gz —
@@ -82,6 +87,10 @@ struct BackupStatusView {
     schedule: String,
     /// RFC 3339 of the next scheduled occurrence (or `None` if invalid).
     next_run_at: Option<String>,
+    /// UTC millis of the missed scheduled run once the schedule has gone past
+    /// its slot (plus grace) without a success; `None` while on schedule, when
+    /// no schedule is set, or while a run is in progress.
+    overdue_at: Option<i64>,
     /// Which backend runs write to (`s3` / `local`), and where it points.
     /// After a target change the history below belongs to the *previous*
     /// target, so this is how the status card answers "where are my backups
@@ -161,6 +170,8 @@ struct ManifestView {
     audit: Option<AuditView>,
     integrity: Option<ObjectView>,
     timestamp: Option<ObjectView>,
+    /// Document library database (`documents/documents.db`).
+    documents: Option<ObjectView>,
     /// `instance-id` + license + license-state package (Pro deployments).
     deployment: Option<ObjectView>,
     tantivy: Vec<ObjectView>,
@@ -233,6 +244,11 @@ impl BackupApi {
         context: WrappedContext,
     ) -> ApiResult<Response<Json<BackupStatusView>>> {
         require_backup_access(&context)?;
+        // A backup run ships the whole archive (mail and attachment blobs) to
+        // the configured target: equivalent to reading all mail, so a privacy
+        // administrator (root without mail access) must not be able to start
+        // one (#451).
+        context.require_permission(None, Permission::DATA_READ_ALL)?;
         let _ = manager::request_run(BackupTrigger::Manual)?;
         Ok(Response::new(Json(status_view())).status(StatusCode::ACCEPTED))
     }
@@ -374,6 +390,10 @@ impl BackupApi {
         seq_to: Path<i64>,
     ) -> ApiResult<Attachment<Body>> {
         require_backup_access(&context)?;
+        // The audit export can carry message metadata (subjects, senders);
+        // require mail-read access so a privacy administrator cannot use the
+        // backup browser for it (#451).
+        context.require_permission(None, Permission::DATA_READ_ALL)?;
         require_backup_enabled()?;
         let engine = EngineBackend::browser_engine()?;
         let manifest = engine
@@ -442,6 +462,11 @@ impl BackupApi {
         payload: Json<BackupConfigUpdate>,
     ) -> ApiResult<Json<BackupConfigView>> {
         require_backup_access(&context)?;
+        // Repointing the backup target and triggering a run exfiltrates the
+        // whole archive (blob segments are unencrypted on upload), so changing
+        // the target requires explicit mail-read access: root alone is not
+        // enough (#451).
+        context.require_permission(None, Permission::DATA_READ_ALL)?;
         apply_backup_config(payload.0)?;
         emit(Event::BackupConfigUpdated {
             user: context.user.username.clone(),
@@ -489,14 +514,15 @@ fn status_view() -> BackupStatusView {
         phase: st.phase,
         started_at: st.started_at,
         current_record_id: st.current_record_id,
-        last_success_at: st.last_success_at,
-        last_error: st.last_error,
+        last_success_at: BACKUP_MANAGER.last_success_at(),
+        last_error: BACKUP_MANAGER.last_error(),
         last_manifest_id,
         last_uploaded_bytes: last_uploaded,
         last_new_objects: last_new,
         last_skipped_objects: last_skipped,
         schedule: config::schedule(),
         next_run_at: schedule::next_run(&config::schedule()),
+        overdue_at: schedule::overdue().map(|overdue| overdue.due_at),
         target: config::destination(),
     }
 }
@@ -647,6 +673,7 @@ fn manifest_view(m: Manifest) -> ManifestView {
         audit: objects.audit.as_ref().map(audit_view),
         integrity: objects.integrity.as_ref().map(object_view),
         timestamp: objects.timestamp.as_ref().map(object_view),
+        documents: objects.documents.as_ref().map(object_view),
         deployment: objects.deployment.as_ref().map(object_view),
         tantivy: objects
             .tantivy

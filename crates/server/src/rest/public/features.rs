@@ -26,6 +26,18 @@ struct FeaturesResponse {
     version: String,
     sso_enabled: bool,
     sso_supported: bool,
+    /// Community always checks for updates, so this is always `true` here.
+    /// The field exists so the WebUI can use one `/features` shape across
+    /// editions; Pro/Enterprise can turn the check off in Settings.
+    check_updates: bool,
+    /// True only in the embedded desktop build (Cargo feature `desktop`).
+    /// Omitted when false so the regular server's response is unchanged.
+    #[serde(skip_serializing_if = "is_false")]
+    desktop: bool,
+}
+
+fn is_false(value: &bool) -> bool {
+    !*value
 }
 
 #[handler]
@@ -36,5 +48,7 @@ pub async fn get_features() -> impl IntoResponse {
         version: env!("CARGO_PKG_VERSION").to_string(),
         sso_enabled: bichon_core::oidc::is_available(),
         sso_supported: true,
+        check_updates: bichon_core::version::updates_enabled(),
+        desktop: cfg!(feature = "desktop"),
     })
 }

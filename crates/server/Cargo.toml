@@ -7,13 +7,15 @@ license.workspace = true
 [features]
 default = ["embed-web"]
 embed-web = ["dep:rust-embed"]
+# Desktop build: the WebUI reads `desktop: true` from /api/v1/features and
+# hides server/multi-user surfaces. Off for every server release.
+desktop = []
 
 
 [dependencies]
 bichon-core = { path = "../core", features = ["web-api"] }
 bichon-smtp = { path = "../smtp" }
 poem = { version = "3.1.12", features = ["embed", "compression", "rustls"] }
-mimalloc.workspace = true
 poem-derive = "3.1.12"
 poem-openapi = { version = "5.1.16", features = [
     "openapi-explorer",
@@ -36,12 +38,26 @@ tokio.workspace = true
 futures.workspace = true
 http.workspace = true
 urlencoding.workspace = true
-sysinfo.workspace = true
 base64.workspace = true
 uuid.workspace = true
 sha2 = "0.11"
 # Deflate-only keeps the feature set minimal.
 zip = { version = "9.7", default-features = false, features = ["deflate"] }
+
+# jemalloc returns freed memory to the OS; glibc malloc and mimalloc keep RSS
+# near its import/sync peak (#459). jemalloc does not build on MSVC, so Windows
+# keeps mimalloc.
+#
+# aarch64 Linux release builds MUST set JEMALLOC_SYS_WITH_LG_PAGE=14 (log2 of
+# a 16 KiB page). jemalloc then also runs on 4K aarch64 kernels, but a 4K
+# build aborts on 16K kernels such as Raspberry Pi OS. x86_64 keeps the 4K
+# default. The release workflow passes the variable into the `cross` build
+# container with CROSS_CONTAINER_OPTS.
+[target.'cfg(not(target_env = "msvc"))'.dependencies]
+tikv-jemallocator = { version = "0.6", features = ["background_threads"] }
+
+[target.'cfg(target_env = "msvc")'.dependencies]
+mimalloc.workspace = true
 
 [dev-dependencies]
 poem = { version = "3.1.12", features = ["test"] }

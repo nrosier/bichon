@@ -53,6 +53,9 @@ const AuthenticatedApprovalsLazyImport = createFileRoute(
 const AuthenticatedAnalyticsLazyImport = createFileRoute(
   '/_authenticated/analytics',
 )()
+const AuthenticatedDocumentsLazyImport = createFileRoute(
+  '/_authenticated/documents',
+)()
 const errors503LazyImport = createFileRoute('/(errors)/503')()
 const errors500LazyImport = createFileRoute('/(errors)/500')()
 const errors404LazyImport = createFileRoute('/(errors)/404')()
@@ -85,6 +88,12 @@ const AuthenticatedUsersRolesLazyImport = createFileRoute(
 const AuthenticatedUsersApiTokensLazyImport = createFileRoute(
   '/_authenticated/users/api-tokens',
 )()
+const AuthenticatedSettingsUpdatesLazyImport = createFileRoute(
+  '/_authenticated/settings/updates',
+)()
+const AuthenticatedSettingsDocumentsLazyImport = createFileRoute(
+  '/_authenticated/settings/documents',
+)()
 const AuthenticatedSettingsSsoLazyImport = createFileRoute(
   '/_authenticated/settings/sso',
 )()
@@ -99,6 +108,9 @@ const AuthenticatedSettingsProfileLazyImport = createFileRoute(
 )()
 const AuthenticatedSettingsMfaLazyImport = createFileRoute(
   '/_authenticated/settings/mfa',
+)()
+const AuthenticatedSettingsMcpLazyImport = createFileRoute(
+  '/_authenticated/settings/mcp',
 )()
 const AuthenticatedSettingsLicenseLazyImport = createFileRoute(
   '/_authenticated/settings/license',
@@ -239,6 +251,15 @@ const AuthenticatedAnalyticsLazyRoute = AuthenticatedAnalyticsLazyImport.update(
 ).lazy(() =>
   import('./routes/_authenticated/analytics.lazy').then((d) => d.Route),
 )
+
+const AuthenticatedDocumentsLazyRoute =
+  AuthenticatedDocumentsLazyImport.update({
+    id: '/documents',
+    path: '/documents',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated/documents.lazy').then((d) => d.Route),
+  )
 
 const errors503LazyRoute = errors503LazyImport
   .update({
@@ -414,6 +435,28 @@ const AuthenticatedUsersApiTokensLazyRoute =
     ),
   )
 
+const AuthenticatedSettingsUpdatesLazyRoute =
+  AuthenticatedSettingsUpdatesLazyImport.update({
+    id: '/updates',
+    path: '/updates',
+    getParentRoute: () => AuthenticatedSettingsRouteLazyRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated/settings/updates.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+
+const AuthenticatedSettingsDocumentsLazyRoute =
+  AuthenticatedSettingsDocumentsLazyImport.update({
+    id: '/documents',
+    path: '/documents',
+    getParentRoute: () => AuthenticatedSettingsRouteLazyRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated/settings/documents.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+
 const AuthenticatedSettingsSsoLazyRoute =
   AuthenticatedSettingsSsoLazyImport.update({
     id: '/sso',
@@ -459,6 +502,15 @@ const AuthenticatedSettingsMfaLazyRoute =
     getParentRoute: () => AuthenticatedSettingsRouteLazyRoute,
   } as any).lazy(() =>
     import('./routes/_authenticated/settings/mfa.lazy').then((d) => d.Route),
+  )
+
+const AuthenticatedSettingsMcpLazyRoute =
+  AuthenticatedSettingsMcpLazyImport.update({
+    id: '/mcp',
+    path: '/mcp',
+    getParentRoute: () => AuthenticatedSettingsRouteLazyRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated/settings/mcp.lazy').then((d) => d.Route),
   )
 
 const AuthenticatedSettingsLicenseLazyRoute =
@@ -668,6 +720,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAnalyticsLazyImport
       parentRoute: typeof AuthenticatedRouteImport
     }
+    '/_authenticated/documents': {
+      id: '/_authenticated/documents'
+      path: '/documents'
+      fullPath: '/documents'
+      preLoaderRoute: typeof AuthenticatedDocumentsLazyImport
+      parentRoute: typeof AuthenticatedRouteImport
+    }
     '/_authenticated/approvals': {
       id: '/_authenticated/approvals'
       path: '/approvals'
@@ -808,6 +867,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSettingsLicenseLazyImport
       parentRoute: typeof AuthenticatedSettingsRouteLazyImport
     }
+    '/_authenticated/settings/mcp': {
+      id: '/_authenticated/settings/mcp'
+      path: '/mcp'
+      fullPath: '/settings/mcp'
+      preLoaderRoute: typeof AuthenticatedSettingsMcpLazyImport
+      parentRoute: typeof AuthenticatedSettingsRouteLazyImport
+    }
     '/_authenticated/settings/mfa': {
       id: '/_authenticated/settings/mfa'
       path: '/mfa'
@@ -841,6 +907,20 @@ declare module '@tanstack/react-router' {
       path: '/sso'
       fullPath: '/settings/sso'
       preLoaderRoute: typeof AuthenticatedSettingsSsoLazyImport
+      parentRoute: typeof AuthenticatedSettingsRouteLazyImport
+    }
+    '/_authenticated/settings/documents': {
+      id: '/_authenticated/settings/documents'
+      path: '/documents'
+      fullPath: '/settings/documents'
+      preLoaderRoute: typeof AuthenticatedSettingsDocumentsLazyImport
+      parentRoute: typeof AuthenticatedSettingsRouteLazyImport
+    }
+    '/_authenticated/settings/updates': {
+      id: '/_authenticated/settings/updates'
+      path: '/updates'
+      fullPath: '/settings/updates'
+      preLoaderRoute: typeof AuthenticatedSettingsUpdatesLazyImport
       parentRoute: typeof AuthenticatedSettingsRouteLazyImport
     }
     '/_authenticated/users/api-tokens': {
@@ -957,11 +1037,14 @@ interface AuthenticatedSettingsRouteLazyRouteChildren {
   AuthenticatedSettingsJournalLazyRoute: typeof AuthenticatedSettingsJournalLazyRoute
   AuthenticatedSettingsLdapLazyRoute: typeof AuthenticatedSettingsLdapLazyRoute
   AuthenticatedSettingsLicenseLazyRoute: typeof AuthenticatedSettingsLicenseLazyRoute
+  AuthenticatedSettingsMcpLazyRoute: typeof AuthenticatedSettingsMcpLazyRoute
   AuthenticatedSettingsMfaLazyRoute: typeof AuthenticatedSettingsMfaLazyRoute
   AuthenticatedSettingsProfileLazyRoute: typeof AuthenticatedSettingsProfileLazyRoute
   AuthenticatedSettingsProxyLazyRoute: typeof AuthenticatedSettingsProxyLazyRoute
   AuthenticatedSettingsSiemLazyRoute: typeof AuthenticatedSettingsSiemLazyRoute
   AuthenticatedSettingsSsoLazyRoute: typeof AuthenticatedSettingsSsoLazyRoute
+  AuthenticatedSettingsUpdatesLazyRoute: typeof AuthenticatedSettingsUpdatesLazyRoute
+  AuthenticatedSettingsDocumentsLazyRoute: typeof AuthenticatedSettingsDocumentsLazyRoute
   AuthenticatedSettingsIndexLazyRoute: typeof AuthenticatedSettingsIndexLazyRoute
 }
 
@@ -985,12 +1068,17 @@ const AuthenticatedSettingsRouteLazyRouteChildren: AuthenticatedSettingsRouteLaz
     AuthenticatedSettingsLdapLazyRoute: AuthenticatedSettingsLdapLazyRoute,
     AuthenticatedSettingsLicenseLazyRoute:
       AuthenticatedSettingsLicenseLazyRoute,
+    AuthenticatedSettingsMcpLazyRoute: AuthenticatedSettingsMcpLazyRoute,
     AuthenticatedSettingsMfaLazyRoute: AuthenticatedSettingsMfaLazyRoute,
     AuthenticatedSettingsProfileLazyRoute:
       AuthenticatedSettingsProfileLazyRoute,
     AuthenticatedSettingsProxyLazyRoute: AuthenticatedSettingsProxyLazyRoute,
     AuthenticatedSettingsSiemLazyRoute: AuthenticatedSettingsSiemLazyRoute,
     AuthenticatedSettingsSsoLazyRoute: AuthenticatedSettingsSsoLazyRoute,
+    AuthenticatedSettingsUpdatesLazyRoute:
+      AuthenticatedSettingsUpdatesLazyRoute,
+    AuthenticatedSettingsDocumentsLazyRoute:
+      AuthenticatedSettingsDocumentsLazyRoute,
     AuthenticatedSettingsIndexLazyRoute: AuthenticatedSettingsIndexLazyRoute,
   }
 
@@ -1021,6 +1109,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedSettingsRouteLazyRoute: typeof AuthenticatedSettingsRouteLazyRouteWithChildren
   AuthenticatedUsersRouteLazyRoute: typeof AuthenticatedUsersRouteLazyRouteWithChildren
   AuthenticatedAnalyticsLazyRoute: typeof AuthenticatedAnalyticsLazyRoute
+  AuthenticatedDocumentsLazyRoute: typeof AuthenticatedDocumentsLazyRoute
   AuthenticatedApprovalsLazyRoute: typeof AuthenticatedApprovalsLazyRoute
   AuthenticatedAuditLogLazyRoute: typeof AuthenticatedAuditLogLazyRoute
   AuthenticatedComplianceDashboardLazyRoute: typeof AuthenticatedComplianceDashboardLazyRoute
@@ -1049,6 +1138,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedUsersRouteLazyRoute:
     AuthenticatedUsersRouteLazyRouteWithChildren,
   AuthenticatedAnalyticsLazyRoute: AuthenticatedAnalyticsLazyRoute,
+  AuthenticatedDocumentsLazyRoute: AuthenticatedDocumentsLazyRoute,
   AuthenticatedApprovalsLazyRoute: AuthenticatedApprovalsLazyRoute,
   AuthenticatedAuditLogLazyRoute: AuthenticatedAuditLogLazyRoute,
   AuthenticatedComplianceDashboardLazyRoute:
@@ -1089,6 +1179,7 @@ export interface FileRoutesByFullPath {
   '/404': typeof errors404LazyRoute
   '/503': typeof errors503LazyRoute
   '/analytics': typeof AuthenticatedAnalyticsLazyRoute
+  '/documents': typeof AuthenticatedDocumentsLazyRoute
   '/approvals': typeof AuthenticatedApprovalsLazyRoute
   '/audit-log': typeof AuthenticatedAuditLogLazyRoute
   '/compliance-dashboard': typeof AuthenticatedComplianceDashboardLazyRoute
@@ -1109,11 +1200,14 @@ export interface FileRoutesByFullPath {
   '/settings/journal': typeof AuthenticatedSettingsJournalLazyRoute
   '/settings/ldap': typeof AuthenticatedSettingsLdapLazyRoute
   '/settings/license': typeof AuthenticatedSettingsLicenseLazyRoute
+  '/settings/mcp': typeof AuthenticatedSettingsMcpLazyRoute
   '/settings/mfa': typeof AuthenticatedSettingsMfaLazyRoute
   '/settings/profile': typeof AuthenticatedSettingsProfileLazyRoute
   '/settings/proxy': typeof AuthenticatedSettingsProxyLazyRoute
   '/settings/siem': typeof AuthenticatedSettingsSiemLazyRoute
   '/settings/sso': typeof AuthenticatedSettingsSsoLazyRoute
+  '/settings/updates': typeof AuthenticatedSettingsUpdatesLazyRoute
+  '/settings/documents': typeof AuthenticatedSettingsDocumentsLazyRoute
   '/users/api-tokens': typeof AuthenticatedUsersApiTokensLazyRoute
   '/users/roles': typeof AuthenticatedUsersRolesLazyRoute
   '/attachment': typeof AuthenticatedAttachmentIndexRoute
@@ -1138,6 +1232,7 @@ export interface FileRoutesByTo {
   '/404': typeof errors404LazyRoute
   '/503': typeof errors503LazyRoute
   '/analytics': typeof AuthenticatedAnalyticsLazyRoute
+  '/documents': typeof AuthenticatedDocumentsLazyRoute
   '/approvals': typeof AuthenticatedApprovalsLazyRoute
   '/audit-log': typeof AuthenticatedAuditLogLazyRoute
   '/compliance-dashboard': typeof AuthenticatedComplianceDashboardLazyRoute
@@ -1158,11 +1253,14 @@ export interface FileRoutesByTo {
   '/settings/journal': typeof AuthenticatedSettingsJournalLazyRoute
   '/settings/ldap': typeof AuthenticatedSettingsLdapLazyRoute
   '/settings/license': typeof AuthenticatedSettingsLicenseLazyRoute
+  '/settings/mcp': typeof AuthenticatedSettingsMcpLazyRoute
   '/settings/mfa': typeof AuthenticatedSettingsMfaLazyRoute
   '/settings/profile': typeof AuthenticatedSettingsProfileLazyRoute
   '/settings/proxy': typeof AuthenticatedSettingsProxyLazyRoute
   '/settings/siem': typeof AuthenticatedSettingsSiemLazyRoute
   '/settings/sso': typeof AuthenticatedSettingsSsoLazyRoute
+  '/settings/updates': typeof AuthenticatedSettingsUpdatesLazyRoute
+  '/settings/documents': typeof AuthenticatedSettingsDocumentsLazyRoute
   '/users/api-tokens': typeof AuthenticatedUsersApiTokensLazyRoute
   '/users/roles': typeof AuthenticatedUsersRolesLazyRoute
   '/attachment': typeof AuthenticatedAttachmentIndexRoute
@@ -1192,6 +1290,7 @@ export interface FileRoutesById {
   '/(errors)/500': typeof errors500LazyRoute
   '/(errors)/503': typeof errors503LazyRoute
   '/_authenticated/analytics': typeof AuthenticatedAnalyticsLazyRoute
+  '/_authenticated/documents': typeof AuthenticatedDocumentsLazyRoute
   '/_authenticated/approvals': typeof AuthenticatedApprovalsLazyRoute
   '/_authenticated/audit-log': typeof AuthenticatedAuditLogLazyRoute
   '/_authenticated/compliance-dashboard': typeof AuthenticatedComplianceDashboardLazyRoute
@@ -1212,11 +1311,14 @@ export interface FileRoutesById {
   '/_authenticated/settings/journal': typeof AuthenticatedSettingsJournalLazyRoute
   '/_authenticated/settings/ldap': typeof AuthenticatedSettingsLdapLazyRoute
   '/_authenticated/settings/license': typeof AuthenticatedSettingsLicenseLazyRoute
+  '/_authenticated/settings/mcp': typeof AuthenticatedSettingsMcpLazyRoute
   '/_authenticated/settings/mfa': typeof AuthenticatedSettingsMfaLazyRoute
   '/_authenticated/settings/profile': typeof AuthenticatedSettingsProfileLazyRoute
   '/_authenticated/settings/proxy': typeof AuthenticatedSettingsProxyLazyRoute
   '/_authenticated/settings/siem': typeof AuthenticatedSettingsSiemLazyRoute
   '/_authenticated/settings/sso': typeof AuthenticatedSettingsSsoLazyRoute
+  '/_authenticated/settings/updates': typeof AuthenticatedSettingsUpdatesLazyRoute
+  '/_authenticated/settings/documents': typeof AuthenticatedSettingsDocumentsLazyRoute
   '/_authenticated/users/api-tokens': typeof AuthenticatedUsersApiTokensLazyRoute
   '/_authenticated/users/roles': typeof AuthenticatedUsersRolesLazyRoute
   '/_authenticated/attachment/': typeof AuthenticatedAttachmentIndexRoute
@@ -1246,6 +1348,7 @@ export interface FileRouteTypes {
     | '/404'
     | '/503'
     | '/analytics'
+    | '/documents'
     | '/approvals'
     | '/audit-log'
     | '/compliance-dashboard'
@@ -1266,11 +1369,14 @@ export interface FileRouteTypes {
     | '/settings/journal'
     | '/settings/ldap'
     | '/settings/license'
+    | '/settings/mcp'
     | '/settings/mfa'
     | '/settings/profile'
     | '/settings/proxy'
     | '/settings/siem'
     | '/settings/sso'
+    | '/settings/updates'
+    | '/settings/documents'
     | '/users/api-tokens'
     | '/users/roles'
     | '/attachment'
@@ -1314,11 +1420,14 @@ export interface FileRouteTypes {
     | '/settings/journal'
     | '/settings/ldap'
     | '/settings/license'
+    | '/settings/mcp'
     | '/settings/mfa'
     | '/settings/profile'
     | '/settings/proxy'
     | '/settings/siem'
     | '/settings/sso'
+    | '/settings/updates'
+    | '/settings/documents'
     | '/users/api-tokens'
     | '/users/roles'
     | '/attachment'
@@ -1346,6 +1455,7 @@ export interface FileRouteTypes {
     | '/(errors)/500'
     | '/(errors)/503'
     | '/_authenticated/analytics'
+    | '/_authenticated/documents'
     | '/_authenticated/approvals'
     | '/_authenticated/audit-log'
     | '/_authenticated/compliance-dashboard'
@@ -1366,11 +1476,14 @@ export interface FileRouteTypes {
     | '/_authenticated/settings/journal'
     | '/_authenticated/settings/ldap'
     | '/_authenticated/settings/license'
+    | '/_authenticated/settings/mcp'
     | '/_authenticated/settings/mfa'
     | '/_authenticated/settings/profile'
     | '/_authenticated/settings/proxy'
     | '/_authenticated/settings/siem'
     | '/_authenticated/settings/sso'
+    | '/_authenticated/settings/updates'
+    | '/_authenticated/settings/documents'
     | '/_authenticated/users/api-tokens'
     | '/_authenticated/users/roles'
     | '/_authenticated/attachment/'
@@ -1436,6 +1549,7 @@ export const routeTree = rootRoute
         "/_authenticated/settings",
         "/_authenticated/users",
         "/_authenticated/analytics",
+        "/_authenticated/documents",
         "/_authenticated/approvals",
         "/_authenticated/audit-log",
         "/_authenticated/compliance-dashboard",
@@ -1478,11 +1592,14 @@ export const routeTree = rootRoute
         "/_authenticated/settings/journal",
         "/_authenticated/settings/ldap",
         "/_authenticated/settings/license",
+        "/_authenticated/settings/mcp",
         "/_authenticated/settings/mfa",
         "/_authenticated/settings/profile",
         "/_authenticated/settings/proxy",
         "/_authenticated/settings/siem",
         "/_authenticated/settings/sso",
+        "/_authenticated/settings/updates",
+        "/_authenticated/settings/documents",
         "/_authenticated/settings/"
       ]
     },
@@ -1512,6 +1629,10 @@ export const routeTree = rootRoute
     },
     "/_authenticated/analytics": {
       "filePath": "_authenticated/analytics.lazy.tsx",
+      "parent": "/_authenticated"
+    },
+    "/_authenticated/documents": {
+      "filePath": "_authenticated/documents.lazy.tsx",
       "parent": "/_authenticated"
     },
     "/_authenticated/approvals": {
@@ -1594,6 +1715,10 @@ export const routeTree = rootRoute
       "filePath": "_authenticated/settings/license.lazy.tsx",
       "parent": "/_authenticated/settings"
     },
+    "/_authenticated/settings/mcp": {
+      "filePath": "_authenticated/settings/mcp.lazy.tsx",
+      "parent": "/_authenticated/settings"
+    },
     "/_authenticated/settings/mfa": {
       "filePath": "_authenticated/settings/mfa.lazy.tsx",
       "parent": "/_authenticated/settings"
@@ -1612,6 +1737,14 @@ export const routeTree = rootRoute
     },
     "/_authenticated/settings/sso": {
       "filePath": "_authenticated/settings/sso.lazy.tsx",
+      "parent": "/_authenticated/settings"
+    },
+    "/_authenticated/settings/updates": {
+      "filePath": "_authenticated/settings/updates.lazy.tsx",
+      "parent": "/_authenticated/settings"
+    },
+    "/_authenticated/settings/documents": {
+      "filePath": "_authenticated/settings/documents.lazy.tsx",
       "parent": "/_authenticated/settings"
     },
     "/_authenticated/users/api-tokens": {

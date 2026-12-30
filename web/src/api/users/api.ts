@@ -44,6 +44,7 @@ export function getPermissions(
         { label: t('permission.user.view'), value: 'user:view' },
         { label: t('permission.token.manage'), value: 'token:manage' },
         { label: t('permission.account.create'), value: 'account:create' },
+        { label: t('permission.backup.manage'), value: 'backup:manage' },
 
         // 2. Global "ALL" Scoped (Admin)
         { label: t('permission.account.manage_all'), value: 'account:manage:all' },
@@ -206,8 +207,11 @@ export const mfaStatus = async () => {
     return response.data;
 };
 
-export const mfaEnroll = async () => {
-    const response = await axiosInstance.post<MfaEnrollResult>(`api/v1/mfa/enroll`);
+export const mfaEnroll = async (code?: string) => {
+    const response = await axiosInstance.post<MfaEnrollResult>(
+        `api/v1/mfa/enroll`,
+        code ? { code } : {},
+    );
     return response.data;
 };
 

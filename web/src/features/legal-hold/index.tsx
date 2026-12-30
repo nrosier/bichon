@@ -81,6 +81,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { FixedHeader } from '@/components/layout/fixed-header'
 import { Main } from '@/components/layout/main'
 import { TableSkeleton } from '@/components/table-skeleton'
+import LongText from '@/components/long-text'
 import { DualControlNotice } from '@/features/approvals'
 
 interface ApiErrorLike {
@@ -453,7 +454,7 @@ export default function LegalHoldPage() {
               {isLoading && !holds ? (
                 <TableSkeleton rows={5} />
               ) : (holds ?? []).length === 0 ? (
-                <div className='flex items-center gap-2 rounded border p-6 text-center text-muted-foreground'>
+                <div className='flex items-center gap-2 rounded-sm border p-6 text-center text-muted-foreground'>
                   <Unlock className='h-4 w-4' />
                   {t(
                     'legalHold.noHolds',
@@ -507,7 +508,7 @@ export default function LegalHoldPage() {
                           </TableCell>
                         )}
                         <TableCell className='font-medium'>
-                          <div className='flex items-center gap-2'>
+                          <div className='flex min-w-0 items-center gap-2'>
                             <Badge
                               variant='outline'
                               className='border-amber-500/40 bg-amber-500/10 text-amber-600'
@@ -527,14 +528,19 @@ export default function LegalHoldPage() {
                                 )}
                               </Badge>
                             )}
-                            <span>{hold.email}</span>
+                            <LongText className='min-w-0' content={hold.email}>
+                              {hold.email}
+                            </LongText>
                           </div>
                         </TableCell>
                         <TableCell className='font-mono text-xs'>
                           {hold.case_ref || '—'}
                         </TableCell>
                         <TableCell className='max-w-md'>
-                          <span className='line-clamp-2 text-muted-foreground'>
+                          <span
+                            className='line-clamp-2 text-muted-foreground'
+                            title={hold.reason || undefined}
+                          >
                             {hold.reason || '—'}
                           </span>
                         </TableCell>
@@ -595,8 +601,8 @@ export default function LegalHoldPage() {
                   {t('legalHold.selectAccounts', 'Accounts')}
                   <span className='text-red-500 align-super text-xs'>*</span>
                 </Label>
-                <div className='max-h-56 space-y-1 overflow-y-auto rounded border p-2'>
-                  <label className='flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-xs hover:bg-accent'>
+                <div className='max-h-56 space-y-1 overflow-y-auto rounded-sm border p-2'>
+                  <label className='flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-xs hover:bg-accent'>
                     <Checkbox
                       checked={allPlaceableSelected}
                       onCheckedChange={toggleAllPlaceable}
@@ -617,7 +623,7 @@ export default function LegalHoldPage() {
                     placeable.map((a) => (
                       <label
                         key={a.id}
-                        className='flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-xs hover:bg-accent'
+                        className='flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-xs hover:bg-accent'
                       >
                         <Checkbox
                           checked={selectedIds.includes(a.id)}

@@ -580,7 +580,12 @@ impl MessageApi {
         Ok(Json(reports))
     }
 
-    /// Restore an email to an account's IMAP server.
+    /// Restore archived emails to an account's source IMAP server.
+    ///
+    /// This pushes a batch of archived messages back out of the archive, the
+    /// same disclosure surface as a batch export, which is why it requires
+    /// `data:export:batch` rather than a delete/manage permission. The
+    /// permission label now reads "Batch Export / Restore" to match.
     #[oai(
         path = "/restore-messages/:account_id",
         method = "post",
@@ -786,22 +791,21 @@ impl MessageApi {
             context.require_permission(Some(*account_id), Permission::DATA_MANAGE)?;
         }
 
-        let total_updates: u64 = req.updates.values().map(|ids| ids.len() as u64).sum();
-        if total_updates > 0 {
-            for account_id in req.updates.keys() {
+        let tagged: Vec<(u64, u64)> = req
+            .updates
+            .iter()
+            .map(|(account_id, ids)| (*account_id, ids.len() as u64))
+            .collect();
+        ENVELOPE_MANAGER.update_envelope_tags(req).await?;
+        for (account_id, count) in tagged {
+            if count > 0 {
                 emit(Event::EmailTagged {
                     user: context.user.username.clone(),
-                    account_id: *account_id,
-                    count: req
-                        .updates
-                        .get(account_id)
-                        .map(|ids| ids.len() as u64)
-                        .unwrap_or(0),
+                    account_id,
+                    count,
                 });
             }
         }
-
-        ENVELOPE_MANAGER.update_envelope_tags(req).await?;
         Ok(())
     }
 
