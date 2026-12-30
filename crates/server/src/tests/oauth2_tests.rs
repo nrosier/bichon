@@ -69,8 +69,14 @@ async fn oauth2_crud() {
     resp.assert_status_is_ok();
     let list: serde_json::Value = resp.json().await.value().deserialize();
     let items = list["items"].as_array().expect("items array");
-    assert!(!items.is_empty(), "should have at least one OAuth2 config");
-    let id = items[0]["id"].as_u64().unwrap();
+    // Other tests (act_as_tests) create OAuth2 configs in the same database,
+    // so the first item is not necessarily this one.
+    let id = items
+        .iter()
+        .find(|item| item["client_id"] == "test-client-id")
+        .expect("the config created above is listed")["id"]
+        .as_u64()
+        .unwrap();
 
     // Get by ID
     let resp = cli
