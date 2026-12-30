@@ -50,12 +50,14 @@ jobs:
           restore-keys: |
             cargo-build-${{ runner.os }}-
 
-      # bichon-server's build.rs shells out to `pnpm run build` to embed the
-      # frontend into the binary, so node_modules must exist before cargo
-      # build runs it (see docker.yml, which does the same).
-      - name: pnpm install (frontend, for build.rs)
+      # bichon-server embeds web/dist, and since upstream 2.5.0 its build.rs
+      # only checks that the bundle exists instead of building it, so the
+      # frontend has to be built first (docker.yml and release.yml do the same).
+      - name: Build the web UI (embedded by bichon-server)
         working-directory: web
-        run: pnpm install --frozen-lockfile
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm run build
 
       # A plain debug build across the whole workspace. This exists to catch
       # compile-time breakage from dependency bumps (e.g. a Cargo.lock that
